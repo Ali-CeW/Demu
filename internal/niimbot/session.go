@@ -21,7 +21,7 @@ type timing struct {
 
 var defaultTiming = timing{
 	gap: packetGap, answer: time.Second, page: 10 * time.Second,
-	poll: 300 * time.Millisecond, stall: 30 * time.Second,
+	poll: 100 * time.Millisecond, stall: 30 * time.Second,
 }
 
 // session is an open connection to one printer. Its methods must not run at

@@ -49,7 +49,10 @@ export async function openPrint(key, tpl) {
   };
   f.tpl.onchange = () => { if (!/^current$/.test(f.tpl.value)) setPref('template', f.tpl.value); show(); };
   f.disk.onchange = f.note.oninput = show;
-  state(); show(); printerStatus().then(() => { if (g.open && form.isConnected) { state(); show(); } });
+  const refresh = () => { if (g.open && form.isConnected && !go1.disabled) { state(); show(); } };
+  state(); show();
+  // Connecting takes a few seconds, so start while the label is being chosen. Printing waits for it and reports errors.
+  printerStatus().then(p => { refresh(); if (set.id && p && !p.connected && !p.connecting) api('/api/printer/connect', { id: set.id }).catch(() => {}).then(printerStatus).then(refresh); });
   form.onsubmit = async e => {
     e.preventDefault(); err.textContent = ''; go1.disabled = true;
     const x = cur(), copies = Math.max(1, Math.min(50, +f.copies.value || 1)), list = targets();

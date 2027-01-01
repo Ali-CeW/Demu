@@ -310,11 +310,21 @@ func dialBLE(mac bluetooth.MAC) (l *bleLink, err error) {
 		}
 		return nil, fmt.Errorf("Bluetooth connection failed: %w", err)
 	}
+	speedUp(l.dev)
 	// The packet size is agreed on shortly after connecting.
 	for i := 0; i < 20 && l.chunk() <= 20; i++ {
 		time.Sleep(50 * time.Millisecond)
 	}
 	return l, nil
+}
+
+// speedUp asks for a fast connection. Windows starts with a slow one that saves
+// power, and a label has one packet for each row. Windows 10 does not know this
+// request; the printer works without it.
+func speedUp(dev bluetooth.Device) {
+	var ignored error
+	defer guard(&ignored) // the binding panics where the interface is missing
+	_ = dev.RequestConnectionParams(bluetooth.ConnectionParams{Priority: bluetooth.ConnectionPriorityThroughput})
 }
 
 // findCharacteristic looks for the one that takes writes without response and

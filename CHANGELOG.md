@@ -37,5 +37,7 @@ First open source release.
 
 - Closing the program during an installation gives the disk back to Windows and removes all temporary files.
 - Windows 11 slowed down the installer in the background, which could stop it at the start.
+- NIIMBOT printers print faster over Bluetooth: the program asks Windows for a fast connection, no longer waits longer
+  than necessary between rows, and connects as soon as the print window opens.
 - AlmaLinux and its relatives no longer end up without a language (C.UTF-8) when English (United States) is chosen.
 - Proxmox no longer keeps the serial console of the installer, so its start messages appear on the screen.

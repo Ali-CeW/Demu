@@ -10,7 +10,8 @@ import (
 	"time"
 )
 
-// packetGap is the pause before each packet. Without it the printer drops data.
+// packetGap is the shortest time from one packet to the next. Without it the
+// printer drops data.
 const packetGap = 10 * time.Millisecond
 
 var trace = os.Getenv("DISKSENTINEL_NIIMBOT_DEBUG") == "1"
@@ -20,6 +21,7 @@ var trace = os.Getenv("DISKSENTINEL_NIIMBOT_DEBUG") == "1"
 type conn struct {
 	rw     io.ReadWriteCloser
 	gap    time.Duration
+	last   time.Time     // when the last packet was started, used by send only
 	closed chan struct{} // closed when the link is gone
 	reader chan struct{} // closed when the read goroutine has ended
 
@@ -115,9 +117,11 @@ func (c *conn) pageIndex() int {
 
 // send writes a packet without waiting for an answer.
 func (c *conn) send(ctx context.Context, p Packet) error {
-	if err := c.sleep(ctx, c.gap); err != nil {
+	// Writing over Bluetooth takes longer than the gap, then there is no need to wait.
+	if err := c.sleep(ctx, c.gap-time.Since(c.last)); err != nil {
 		return err
 	}
+	c.last = time.Now()
 	if trace {
 		log.Printf("niimbot > %02x % x", p.Cmd, p.Data)
 	}

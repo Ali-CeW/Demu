@@ -6,6 +6,8 @@ import (
 	"errors"
 	"image"
 	"image/color"
+	"io"
+	"net"
 	"runtime"
 	"slices"
 	"testing"
@@ -334,5 +336,40 @@ func TestRaster(t *testing.T) {
 	b = rasterize(printers.Job{Image: pattern(96, 320), WidthMm: 12, HeightMm: 40}, 203, 96, true)
 	if b.w != 96 || b.h != 320 {
 		t.Errorf("upright label became %d x %d", b.w, b.h)
+	}
+}
+
+// slowPipe takes as long for each write as a Bluetooth connection.
+type slowPipe struct {
+	io.ReadWriteCloser
+	starts []time.Time
+	delay  time.Duration
+}
+
+func (p *slowPipe) Write(b []byte) (int, error) {
+	p.starts = append(p.starts, time.Now())
+	time.Sleep(p.delay)
+	return len(b), nil
+}
+
+// The pause counts from packet to packet, it is not added to a slow write.
+func TestPacketGap(t *testing.T) {
+	for _, c := range []struct{ delay, least, most time.Duration }{
+		{0, 200 * time.Millisecond, 400 * time.Millisecond},
+		{25 * time.Millisecond, 250 * time.Millisecond, 400 * time.Millisecond},
+	} {
+		here, there := net.Pipe()
+		p := &slowPipe{ReadWriteCloser: here, delay: c.delay}
+		l := newConn(p, 20*time.Millisecond)
+		for range 11 {
+			if err := l.send(context.Background(), pkt(cmdHeartbeat, 1)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if d := p.starts[10].Sub(p.starts[0]); d < c.least || d > c.most {
+			t.Errorf("write time %v: 10 packets took %v", c.delay, d)
+		}
+		l.close()
+		there.Close()
 	}
 }
