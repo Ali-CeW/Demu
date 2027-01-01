@@ -213,3 +213,6 @@ legend { font-weight:600; margin-bottom:10px; }
 .rows li.fresh { background:var(--act-soft); } .list footer .link { margin-top:6px; }
 .gone li.set .ic { color:var(--soft); }
 .design aside .top { display:flex; align-items:center; justify-content:space-between; } .design aside .top h3 { padding-bottom:0; }
+
+.filter { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; } .filter .search { flex:1 1 240px; } .filter .search input { width:100%; } .filter + .pick { margin-top:10px; } fieldset .filter { margin-top:0; } .filter .seg { flex-wrap:wrap; }
+#sysl > .sec { margin-top:28px; } #sysl > .sec:first-child { margin-top:20px; }

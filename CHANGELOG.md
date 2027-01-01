@@ -9,6 +9,8 @@ First open source release.
 
 ### Added
 
+- Search, categories and the choice Normal or Debloat for all systems, on the page Systems and while installing. ISO files in
+  subfolders are found as well.
 - New interface with a light and a dark theme: disks, systems, labels, printer and settings each have their own page.
 - 32 languages. The program follows the language of Windows; another one can be chosen in the settings.
 - Label designer: text with values of the disk, QR codes, barcodes, pictures, lines, frames and a health bar, with
@@ -43,6 +45,8 @@ First open source release.
 
 ### Fixed
 
+- Several disks can be installed with Windows at the same time, also from the same ISO file.
+- Clean Windows ISO files are made on a virtual disk. Mounting the image hung on some computers.
 - Closing the program during an installation gives the disk back to Windows and removes all temporary files.
 - Windows 11 slowed down the installer in the background, which could stop it at the start.
 - When the Bluetooth adapter receives nothing at all, the program says so instead of blaming the printer.

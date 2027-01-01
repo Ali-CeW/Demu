@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"syscall"
@@ -108,6 +109,20 @@ func (l *library) forgetCatalog() {
 	l.mu.Unlock()
 }
 
+func isoFiles(dir string, depth int) []string {
+	var out []string
+	es, _ := os.ReadDir(dir)
+	for _, e := range es {
+		p := filepath.Join(dir, e.Name())
+		if e.IsDir() && depth > 0 {
+			out = append(out, isoFiles(p, depth-1)...)
+		} else if !e.IsDir() && strings.EqualFold(filepath.Ext(p), ".iso") {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
 // list finds the images that can be installed. Unknown files are skipped.
 func (l *library) list(exeDir string) []*osinst.Image {
 	l.mu.Lock()
@@ -115,13 +130,14 @@ func (l *library) list(exeDir string) []*osinst.Image {
 	home, _ := os.UserHomeDir()
 	dirs := append([]string{l.dir(), exeDir, filepath.Join(exeDir, "iso"), filepath.Join(home, "Downloads")}, folders()...)
 	files := append([]string{}, l.set.Files...)
+	// Subfolders of the image folders count as well, such as Normal and Debloat.
+	deep := append(folders(), l.dir())
 	for _, d := range dirs {
-		es, _ := os.ReadDir(d)
-		for _, e := range es {
-			if strings.EqualFold(filepath.Ext(e.Name()), ".iso") {
-				files = append(files, filepath.Join(d, e.Name()))
-			}
+		depth := 0
+		if slices.Contains(deep, d) {
+			depth = 2
 		}
+		files = append(files, isoFiles(d, depth)...)
 	}
 	out, seen := []*osinst.Image{}, map[string]bool{}
 	for _, f := range files {

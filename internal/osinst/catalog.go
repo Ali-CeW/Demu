@@ -84,6 +84,7 @@ func (r *Remote) URL() string {
 	return b + (&url.URL{Path: r.ID}).EscapedPath()
 }
 
+// A source with an empty name offers every file, the others only the newest one.
 var sources = []struct{ group, dir, re, name string }{
 	{"Virtualization", "/virtualization/proxmox/ve/9", `^proxmox-ve_([\d.]+-\d+)\.iso$`, "Proxmox VE %s"},
 	{"Linux", "/linux/debian/13/netinst", `^debian-([\d.]+)-amd64-netinst\.iso$`, "Debian %s"},
@@ -94,6 +95,8 @@ var sources = []struct{ group, dir, re, name string }{
 	{"Linux", "/linux/almalinux/9", `^AlmaLinux-([\d.]+)-x86_64-minimal\.iso$`, "AlmaLinux %s"},
 	{"Linux", "/linux/rocky-linux/10", `^Rocky-([\d.]+)-x86_64-minimal\.iso$`, "Rocky Linux %s"},
 	{"Linux", "/linux/rocky-linux/9", `^Rocky-([\d.]+)-x86_64-minimal\.iso$`, "Rocky Linux %s"},
+	{"Windows", "/windows/windows-10", `^(Windows_10_\w+)\.iso$`, ""},
+	{"Windows", "/windows/windows-11", `^(Windows_11_\w+)\.iso$`, ""},
 	{"Windows Server (evaluation)", "/windows/windows-server/2025", `(?i)^.*()SERVER_EVAL_x64.*\.iso$`, "Windows Server 2025%s"},
 	{"Windows Server (evaluation)", "/windows/windows-server/2022", `(?i)^.*()SERVER_EVAL_x64.*\.iso$`, "Windows Server 2022%s"},
 	{"Windows Server (evaluation)", "/windows/windows-server/2019", `(?i)^.*()SERVER_EVAL_x64.*\.iso$`, "Windows Server 2019%s"},
@@ -114,12 +117,12 @@ func newer(a, b string) bool {
 	return len(x) > len(y)
 }
 
-// Catalog returns the newest ISO of every system on the mirror.
+// Catalog returns the ISO files of the mirror that this program can install.
 func Catalog(ctx context.Context) ([]Remote, error) {
 	ctx, cancel := context.WithTimeout(ctx, 40*time.Second)
 	defer cancel()
 	base := Mirror()
-	res := make([]*Remote, len(sources))
+	res := make([][]Remote, len(sources))
 	var mu sync.Mutex
 	var last error
 	var wg sync.WaitGroup
@@ -128,10 +131,10 @@ func Catalog(ctx context.Context) ([]Remote, error) {
 		wg.Go(func() {
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			var r *Remote
+			var r []Remote
 			var err error
 			for try := range 3 {
-				if r, err = newest(ctx, base, s.dir, regexp.MustCompile(s.re)); err == nil || ctx.Err() != nil {
+				if r, err = files(ctx, base, s.dir, regexp.MustCompile(s.re)); err == nil || ctx.Err() != nil {
 					break
 				}
 				time.Sleep(time.Duration(try+1) * time.Second)
@@ -140,18 +143,25 @@ func Catalog(ctx context.Context) ([]Remote, error) {
 			defer mu.Unlock()
 			if err != nil {
 				last = err
-			} else if r != nil {
-				r.Group, r.Name = s.group, fmt.Sprintf(s.name, r.Name)
-				res[i] = r
 			}
+			if s.name != "" {
+				r = r[:min(len(r), 1)]
+			}
+			for k := range r {
+				r[k].Group = s.group
+				if s.name != "" {
+					r[k].Name = fmt.Sprintf(s.name, r[k].Name)
+				} else {
+					r[k].Name = strings.ReplaceAll(r[k].Name, "_", " ")
+				}
+			}
+			res[i] = r
 		})
 	}
 	wg.Wait()
 	out := []Remote{}
 	for _, r := range res {
-		if r != nil {
-			out = append(out, *r)
-		}
+		out = append(out, r...)
 	}
 	if len(out) == 0 && last != nil {
 		return nil, fmt.Errorf("cannot read the list of %s: %w", strings.TrimPrefix(base, "https://"), last)
@@ -159,7 +169,8 @@ func Catalog(ctx context.Context) ([]Remote, error) {
 	return out, nil
 }
 
-func newest(ctx context.Context, base, dir string, re *regexp.Regexp) (*Remote, error) {
+// files lists the matching files of a folder, the newest first.
+func files(ctx context.Context, base, dir string, re *regexp.Regexp) ([]Remote, error) {
 	q, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/api/list/?path="+url.QueryEscape(dir), nil)
 	if err != nil {
 		return nil, err
@@ -169,6 +180,9 @@ func newest(ctx context.Context, base, dir string, re *regexp.Regexp) (*Remote, 
 		return nil, err
 	}
 	defer r.Body.Close()
+	if r.StatusCode == http.StatusNotFound { // the mirror does not have this system
+		return nil, nil
+	}
 	if r.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("HTTP %d", r.StatusCode)
 	}
@@ -188,9 +202,6 @@ func newest(ctx context.Context, base, dir string, re *regexp.Regexp) (*Remote, 
 			c = append(c, Remote{ID: dir + "/" + e.Name, Name: m[1], File: e.Name, Size: e.Size, SHA256: e.SHA256, base: base})
 		}
 	}
-	if len(c) == 0 {
-		return nil, nil
-	}
 	sort.Slice(c, func(i, j int) bool { return newer(c[i].Name, c[j].Name) })
-	return &c[0], nil
+	return c, nil
 }

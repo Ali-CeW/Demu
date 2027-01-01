@@ -4,17 +4,20 @@ import { t, tb, K, bytes, pct, speed, span } from './i18n.js';
 import { S, pref, setPref } from './store.js';
 import { jobCard } from './disks.js';
 import { poll } from './main.js';
+import { sorted, describe, match, newFilter, filterBar, bindFilter, groupName } from './images.js';
 import { helpButton, levels, levelButton } from './help.js';
 
 export async function refreshLibrary() { S.library = await api('/ops/iso'); return S.library; }
 export async function addIso() { const im = await api('/ops/iso/add', {}); return im?.path ? im : null; }
 export async function choices() { return S.choices ||= await api('/ops/choices'); }
 
+const filter = newFilter();
 let root, timer = 0, error = '', sure = false;
 export function mount(el) {
   root = el;
-  el.innerHTML = '<div class="page"><div class="in" id="sys"></div></div>';
-  $('#sys').onclick = click;
+  el.innerHTML = '<div class="page"><div class="in"><div id="sys"></div><div id="sysf"></div><div id="sysl"></div></div></div>';
+  $('#sys').onclick = $('#sysl').onclick = click;
+  put($('#sysf'), filterBar(filter)); bindFilter($('#sysf'), filter, draw);
   draw(); tick();
   if (!S.catalog) fetchCatalog();
 }
@@ -35,22 +38,25 @@ const fileOf = c => c.id.includes('/windows-server/') ? c.name.replaceAll(' ', '
 export function draw() {
   const el = $('#sys'); if (!el) return;
   const L = S.library, C = S.catalog, j = S.jobs.find(x => x.key === 'iso');
-  let group = '';
+  const have = L && sorted(L.list), mine = have?.filter(i => match(filter, i)), offer = C && sorted(C).filter(i => match(filter, i)), on = filter.q || filter.type || filter.clean;
+  const grouped = (list, row) => { let g = ''; return html`<ul class="rows">${list.map(i => html`${i.type !== g && html`<li class="grp">${groupName(g = i.type)}</li>`}${row(i)}`)}</ul>`; };
+  const none = filter.clean === 'debloat' ? t('No debloated image here. Make one from a Windows image with "Make a clean ISO". Any normal image can also be debloated while it is installed.') : t('No system matches the search.');
   update(el, html`<div class="head"><div><h1>${t('Systems')}</h1><p>${t('Installation images that can be put on a disk without any questions on the screen: Windows, Proxmox, Debian, Ubuntu and the Red Hat family.')}</p></div><button class="btn" data-do="add" data-id="add">${icon('plus')}${t('Add ISO file')}</button>${helpButton('systems')}</div>
-  ${j && jobCard(j, sure)}
-  <section class="sec"><h2>${t('On this computer')}</h2><div class="card">${!L ? html`<div class="pad">${bar(-1)}</div>` : L.list.length ? html`<ul class="rows">${L.list.map(i => html`<li>${icon('system')}<div class="grow"><b>${i.kind === 'windows' ? i.path.split(/[\\/]/).pop().replace(/\.iso$/i, '').replaceAll('_', ' ') : i.name}</b><small><bdi>${i.path}</bdi></small></div><span class="soft num">${bytes(i.size)}</span>${i.kind === 'windows' ? html`<button class="btn sm" data-do="clean" data-id="${i.path}" ${j?.state === 'running' ? raw('disabled') : ''}>${icon('clean')}${t('Make a clean ISO')}</button>` : ''}</li>`)}</ul>` : html`<div class="blank">${icon('system')}${t('No images yet. Download one below or add your own ISO file.')}</div>`}</div></section>
+  ${j && jobCard(j, sure)}`);
+  update($('#sysl'), html`
+  <section class="sec"><h2>${t('On this computer')}</h2><div class="card">${!L ? html`<div class="pad">${bar(-1)}</div>` : mine.length ? grouped(mine, i => html`<li>${icon('system')}<div class="grow"><b>${i.title}</b><small><bdi>${i.path}</bdi></small></div><span class="soft num">${bytes(i.size)}</span>${i.kind === 'windows' && !i.clean ? html`<button class="btn sm" data-do="clean" data-id="${i.path}" ${j?.state === 'running' ? raw('disabled') : ''}>${icon('clean')}${t('Make a clean ISO')}</button>` : ''}</li>`) : on && L.list.length ? html`<div class="blank">${icon('search')}${none}</div>` : html`<div class="blank">${icon('system')}${t('No images yet. Download one below or add your own ISO file.')}</div>`}</div></section>
   <section class="sec"><h2>${t('Download')}</h2><div class="card">${L && html`<div class="row">${icon('folder')}<div class="grow"><b>${t('Download folder')}</b><small><bdi>${L.dir}</bdi></small></div><button class="btn sm" data-do="dir" data-id="dir">${t('Change')}</button></div>`}
-    ${error ? html`<div class="blank">${icon('warn')}${error}<br><button class="btn" data-do="again" data-id="again">${t('Try again')}</button></div>` : !C ? html`<div class="pad">${bar(-1)}</div>` : html`<ul class="rows">${C.map(c => {
-      const d = L?.downloads[c.id], have = L?.list.some(i => i.path.endsWith('\\' + fileOf(c)) || i.path.endsWith('\\' + c.file)), head = c.group !== group && (group = c.group);
-      return html`${head && html`<li class="grp">${tb(head)}</li>`}<li><div class="grow"><b>${c.name}</b>${d?.running && !d.waiting ? [bar(d.total ? (d.done < d.total ? d.done : d.checked) * 100 / d.total : -1), numbers(d)] : ''}${d?.error && html`<small class="err">${tb(d.error)}</small>`}</div><span class="soft num">${d?.running ? d.waiting ? t('Waiting its turn') : d.total && d.done >= d.total ? `${t('Checking the file…')} ${pct(Math.min(99, Math.floor(d.checked * 100 / d.total)))}` : d.total ? pct(Math.floor(d.done * 100 / d.total)) : '' : c.size ? bytes(c.size) : ''}</span>${d?.running ? html`<button class="btn sm" data-do="stop" data-id="${c.id}">${t('Stop')}</button>` : have ? html`<span class="good" style="color:var(--c);display:flex;gap:6px">${icon('check')}${t('Downloaded')}</span>` : html`<button class="btn sm" data-do="get" data-id="${c.id}" aria-label="${t('Download {0}', c.name)}">${t('Download')}</button>`}</li>`;
-    })}</ul>`}</div></section>`);
+    ${error ? html`<div class="blank">${icon('warn')}${error}<br><button class="btn" data-do="again" data-id="again">${t('Try again')}</button></div>` : !C ? html`<div class="pad">${bar(-1)}</div>` : !offer.length ? html`<div class="blank">${icon('search')}${t('No system matches the search.')}</div>` : grouped(offer, c => {
+      const d = L?.downloads[c.id], got = L?.list.some(i => i.path.endsWith('\\' + fileOf(c)) || i.path.endsWith('\\' + c.file));
+      return html`<li><div class="grow"><b>${c.title}</b>${d?.running && !d.waiting ? [bar(d.total ? (d.done < d.total ? d.done : d.checked) * 100 / d.total : -1), numbers(d)] : ''}${d?.error && html`<small class="err">${tb(d.error)}</small>`}</div><span class="soft num">${d?.running ? d.waiting ? t('Waiting its turn') : d.total && d.done >= d.total ? `${t('Checking the file…')} ${pct(Math.min(99, Math.floor(d.checked * 100 / d.total)))}` : d.total ? pct(Math.floor(d.done * 100 / d.total)) : '' : c.size ? bytes(c.size) : ''}</span>${d?.running ? html`<button class="btn sm" data-do="stop" data-id="${c.id}">${t('Stop')}</button>` : got ? html`<span class="good" style="color:var(--c);display:flex;gap:6px">${icon('check')}${t('Downloaded')}</span>` : html`<button class="btn sm" data-do="get" data-id="${c.id}" aria-label="${t('Download {0}', c.title)}">${t('Download')}</button>`}</li>`;
+    })}</div></section>`);
 }
 
 async function click(e) {
   const b = e.target.closest('[data-do]'), a = b?.dataset.do; if (!a) return;
   b.disabled = true;
   try {
-    if (a === 'add') { const im = await addIso(); if (im) toast(t('{0} added.', im.name)); }
+    if (a === 'add') { const im = await addIso(); if (im) toast(t('{0} added.', describe(im).title)); }
     else if (a === 'dir') await api('/ops/iso/dir', {});
     else if (a === 'clean') cleanISO(b.dataset.id);
     else if (a === 'dismiss') { await api('/ops/cancel', { key: 'iso' }); S.jobs = S.jobs.filter(j => j.key !== 'iso'); }

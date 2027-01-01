@@ -54,7 +54,8 @@ var (
 	reJunk = regexp.MustCompile(`[^A-Za-z0-9]+`)
 )
 
-// Files names the results, for example Windows_10_Pro_22H2_TR_4-Max.iso.
+// Files names the results, for example Windows_10_Pro_22H2_TR_Debloat_4_Max.iso.
+// The number keeps the levels in order; images.js reads the name again.
 func (o *ISOOptions) Files(e *Edition) ([]ISOFile, error) {
 	levels := slices.Clone(o.Levels)
 	slices.Sort(levels)
@@ -80,7 +81,11 @@ func (o *ISOOptions) Files(e *Edition) ([]ISOFile, error) {
 			word = levelNames[l]
 		}
 		label := strings.ToUpper(strings.ReplaceAll(name, "Windows", "W") + "_" + word)
-		out = append(out, ISOFile{Path: filepath.Join(o.Dir, fmt.Sprintf("%s_%d-%s.iso", name, l, word)), Label: label[:min(len(label), 32)], Level: l})
+		file := name + "_Normal.iso"
+		if l > 0 {
+			file = fmt.Sprintf("%s_Debloat_%d_%s.iso", name, l, word)
+		}
+		out = append(out, ISOFile{Path: filepath.Join(o.Dir, file), Label: label[:min(len(label), 32)], Level: l})
 	}
 	return out, nil
 }

@@ -317,7 +317,7 @@ func TestCatalog(t *testing.T) {
 	if l[0].URL() != "https://example.org/m/linux/debian/13/netinst/debian-13.10.0-amd64-netinst.iso" {
 		t.Error(l[0].URL())
 	}
-	if _, err := newest(context.Background(), "https://example.org", "/x", reNum); err == nil || !strings.Contains(err.Error(), "redirected") {
+	if _, err := files(context.Background(), "https://example.org", "/x", reNum); err == nil || !strings.Contains(err.Error(), "redirected") {
 		t.Error("followed a redirect to http:", err)
 	}
 }
@@ -379,7 +379,7 @@ func TestISOFiles(t *testing.T) {
 	e := &Edition{Name: "Windows 10 Pro", Build: 19041, Update: 3803, Lang: "tr-TR", Edition: "Professional"}
 	o := &ISOOptions{Dir: `D:\x`, Levels: []Level{LevelMax, LevelLight, LevelMax}, Names: map[Level]string{LevelLight: "Basit", LevelMax: "../x"}, RDP: true}
 	f, err := o.Files(e)
-	if err != nil || len(f) != 2 || f[0].Path != `D:\x\Windows_10_Pro_22H2_TR_1-Basit.iso` || f[1].Path != `D:\x\Windows_10_Pro_22H2_TR_4-Max.iso` {
+	if err != nil || len(f) != 2 || f[0].Path != `D:\x\Windows_10_Pro_22H2_TR_Debloat_1_Basit.iso` || f[1].Path != `D:\x\Windows_10_Pro_22H2_TR_Debloat_4_Max.iso` {
 		t.Errorf("%+v %v", f, err)
 	}
 	if len(f[0].Label) > 32 || f[0].Label != "W_10_PRO_22H2_TR_BASIT" {
@@ -468,5 +468,24 @@ func TestCleanLinux(t *testing.T) {
 				t.Error(name, l, "man-db")
 			}
 		}
+	}
+}
+
+func TestISOIsClosedByTheLastUser(t *testing.T) {
+	old, n := dismount, 0
+	dismount = func(string) { n++ }
+	defer func() { dismount = old }()
+	openISO(`C:\a.iso`)
+	isoMounted(`C:\a.iso`)
+	openISO(`c:\A.iso`)
+	closeISO(`C:\a.iso`)
+	if n != 0 {
+		t.Fatal("closed while another installation uses it")
+	}
+	closeISO(`C:\a.iso`)
+	openISO(`C:\b.iso`) // was open before the program used it
+	closeISO(`C:\b.iso`)
+	if n != 1 || len(isoUsed)+len(isoOurs) != 0 {
+		t.Fatal(n, isoUsed, isoOurs)
 	}
 }

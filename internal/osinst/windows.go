@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"unicode/utf16"
 
@@ -137,6 +138,9 @@ func runScript(ctx context.Context, workDir string, cfg map[string]any, attach f
 	if err != nil {
 		return err
 	}
+	iso := cfg["iso"].(string)
+	openISO(iso)
+	defer closeISO(iso)
 	if err := cmd.Start(); err != nil {
 		return err
 	}
@@ -153,16 +157,19 @@ func runScript(ctx context.Context, workDir string, cfg map[string]any, attach f
 	s.Buffer(nil, 4<<20)
 	for s.Scan() {
 		if t := s.Text(); len(t) > 2 && t[1] == ' ' {
-			if t[0] == 'E' {
+			switch t[0] {
+			case 'E':
 				fail = t[2:]
-			} else {
+			case 'M':
+				isoMounted(iso)
+			default:
 				line(t[0], t[2:])
 			}
 		}
 	}
 	err = cmd.Wait()
 	if ctx.Err() != nil {
-		release(cfg["iso"].(string), filepath.Join(dir, "mount"))
+		release(cmd.Process.Pid, filepath.Join(dir, "work.vhdx"))
 		return ctx.Err()
 	}
 	if fail != "" {
@@ -174,11 +181,52 @@ func runScript(ctx context.Context, workDir string, cfg map[string]any, attach f
 	return nil
 }
 
-// release detaches the ISO, the opened image and the registry hives left behind by a script that was killed.
-func release(iso, mount string) {
-	c := exec.Command(filepath.Join(os.Getenv("SystemRoot"), `System32\WindowsPowerShell\v1.0\powershell.exe`), "-NoProfile", "-NonInteractive", "-Command",
-		"'SW','SY','DU' | ForEach-Object { reg.exe unload HKLM\\OLFE_$_ 2>$null }; if (Test-Path $env:OLFE_MOUNT) { dism.exe /English /Unmount-Image /MountDir:$env:OLFE_MOUNT /Discard }; Dismount-DiskImage -ImagePath $env:OLFE_ISO -ErrorAction SilentlyContinue | Out-Null")
-	c.Env = append(os.Environ(), "OLFE_ISO="+iso, "OLFE_MOUNT="+mount)
+// Several installations can use one ISO at the same time. The last one closes it, if the program opened it.
+var (
+	isoMu   sync.Mutex
+	isoUsed = map[string]int{}
+	isoOurs = map[string]bool{}
+)
+
+func openISO(p string) {
+	isoMu.Lock()
+	defer isoMu.Unlock()
+	isoUsed[strings.ToLower(p)]++
+}
+
+func isoMounted(p string) {
+	isoMu.Lock()
+	defer isoMu.Unlock()
+	isoOurs[strings.ToLower(p)] = true
+}
+
+func closeISO(p string) {
+	isoMu.Lock()
+	defer isoMu.Unlock()
+	k := strings.ToLower(p)
+	if isoUsed[k]--; isoUsed[k] > 0 {
+		return
+	}
+	delete(isoUsed, k)
+	if isoOurs[k] {
+		delete(isoOurs, k)
+		dismount(p)
+	}
+}
+
+var dismount = func(image string) {
+	cleanup("Dismount-DiskImage -ImagePath $env:OLFE_IMAGE -ErrorAction SilentlyContinue | Out-Null", "OLFE_IMAGE="+image)
+}
+
+// release detaches the virtual disk and the registry hives left behind by a script that was killed.
+func release(pid int, vhd string) {
+	cleanup("'SW','SY','DU' | ForEach-Object { reg.exe unload \"HKLM\\OLFE_${_}_$env:OLFE_PID\" 2>$null }; if (Test-Path $env:OLFE_IMAGE) { Dismount-DiskImage -ImagePath $env:OLFE_IMAGE -ErrorAction SilentlyContinue | Out-Null }",
+		"OLFE_PID="+strconv.Itoa(pid), "OLFE_IMAGE="+vhd)
+}
+
+func cleanup(script string, env ...string) {
+	c := exec.Command(filepath.Join(os.Getenv("SystemRoot"), `System32\WindowsPowerShell\v1.0\powershell.exe`), "-NoProfile", "-NonInteractive", "-Command", script)
+	c.Env = append(os.Environ(), env...)
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: windows.CREATE_NO_WINDOW}
 	_ = c.Run()
 }

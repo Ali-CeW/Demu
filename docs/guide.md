@@ -68,7 +68,8 @@ disk. The disk that Windows runs from is always locked.
 
 ## Install a system
 
-1. Open **Systems** and download a system, or add your own ISO file.
+1. Open **Systems** and download a system, or add your own ISO file. Find it with the search, by kind (Windows, Windows
+   Server, Linux, Virtualization) or with **Normal** and **Debloat**.
 2. Select the disk, choose **Install a system** and pick the image.
 3. Enter a name, a user and a password. Remote Desktop or SSH is already turned on.
 4. Choose [what should be removed](#clean-up-levels).
@@ -108,7 +109,8 @@ Microsoft does not allow passing on changed Windows files. Keep them for your ow
 [Ventoy](https://www.ventoy.net) makes a drive from which a computer can start any ISO file that you copy onto it.
 
 1. Install Ventoy on the drive. This normally erases it.
-2. Copy the ISO files onto it, for example into a folder `OlfeISO`.
+2. Copy the ISO files onto it, for example into a folder `OlfeISO` with the
+   subfolders `Normal` and `Debloat`. The program finds the files in these folders, too.
 3. Start the computer from the drive and choose a file in the menu.
 
 If the computer has Secure Boot, Ventoy shows a blue window at the first start. Follow its steps to enroll the key, or

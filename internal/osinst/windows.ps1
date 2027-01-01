@@ -113,7 +113,7 @@ function Clear-Extras([string]$root, [int]$level) {
     [IO.File]::WriteAllText("$shell\LayoutModification.xml", '<?xml version="1.0" encoding="utf-8"?><LayoutModificationTemplate xmlns="http://schemas.microsoft.com/Start/2014/LayoutModification" xmlns:defaultlayout="http://schemas.microsoft.com/Start/2014/FullDefaultLayout" xmlns:start="http://schemas.microsoft.com/Start/2014/StartLayout" xmlns:taskbar="http://schemas.microsoft.com/Start/2014/TaskbarLayout" Version="1"><LayoutOptions StartTileGroupCellWidth="6" /><DefaultLayoutOverride><StartLayoutCollection><defaultlayout:StartLayout GroupCellWidth="6" /></StartLayoutCollection></DefaultLayoutOverride><CustomTaskbarLayoutCollection PinListPlacement="Replace"><defaultlayout:TaskbarLayout><taskbar:TaskbarPinList><taskbar:DesktopApp DesktopApplicationID="Microsoft.Windows.Explorer" /></taskbar:TaskbarPinList></defaultlayout:TaskbarLayout></CustomTaskbarLayoutCollection></LayoutModificationTemplate>', (New-Object Text.UTF8Encoding $false))
 }
 
-$k = 'OLFE_SW'; $k2 = 'OLFE_SY'; $k3 = 'OLFE_DU'
+$k = "OLFE_SW_$PID"; $k2 = "OLFE_SY_$PID"; $k3 = "OLFE_DU_$PID" # several disks can be installed at the same time
 function Open-Hives([string]$root) {
     foreach ($h in @($k, 'Windows\System32\config\SOFTWARE'), @($k2, 'Windows\System32\config\SYSTEM'), @($k3, 'Users\Default\NTUSER.DAT')) {
         $null = Native "$sys\reg.exe" @('load', "HKLM\$($h[0])", (Join-Path $root $h[1])); $script:hives += $h[0]
@@ -215,17 +215,12 @@ function Write-First([string]$root) {
     [IO.File]::WriteAllText("$scr\olfe-first.ps1", $c.first, (New-Object Text.UTF8Encoding $true))
     [IO.File]::WriteAllText("$scr\SetupComplete.cmd", "@echo off`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File %WINDIR%\Setup\Scripts\olfe-first.ps1`r`n", [Text.Encoding]::ASCII)
 }
-$sys = "$env:SystemRoot\System32"; $mounted = $false; $script:hives = @(); $letters = @(); $mount = ''
+# Other installations may use the same ISO, so windows.go closes it; "M" tells that it was opened here.
+function Open-Iso { if (-not (Get-DiskImage -ImagePath $c.iso).Attached) { $null = Mount-DiskImage -ImagePath $c.iso -Access ReadOnly; [Console]::Out.WriteLine('M 1') } }
+$sys = "$env:SystemRoot\System32"; $script:hives = @(); $letters = @(); $vhd = ''
 try {
-    if ($c.mode -eq 'list') {
-        $was = (Get-DiskImage -ImagePath $c.iso).Attached
-        if (-not $was) { $null = Mount-DiskImage -ImagePath $c.iso -Access ReadOnly -NoDriveLetter:$false; $mounted = $true }
-    }
-    else {
-        Phase 'Opening the Windows ISO'
-        $was = (Get-DiskImage -ImagePath $c.iso).Attached
-        if (-not $was) { $null = Mount-DiskImage -ImagePath $c.iso -Access ReadOnly; $mounted = $true }
-    }
+    if ($c.mode -ne 'list') { Phase 'Opening the Windows ISO' }
+    Open-Iso
     $src = $null
     foreach ($i in 1..40) { $src = (Get-DiskImage -ImagePath $c.iso | Get-Volume).DriveLetter; if ($src) { break }; Start-Sleep -Milliseconds 250 }
     if (-not $src) { throw 'cannot mount the ISO' }
@@ -241,17 +236,30 @@ try {
     }
 
     if ($c.mode -eq 'iso') {
-        $dir = "$($c.scratch)\iso"; $work = "$($c.scratch)\work.wim"; $m = "$($c.scratch)\mount"
+        $dir = "$($c.scratch)\iso"
         Phase 'Copying the files of the ISO'
-        $null = New-Item -ItemType Directory -Force $dir, $m
+        $null = New-Item -ItemType Directory -Force $dir
         & "$sys\robocopy.exe" "$($src):\" $dir /E /A-:R /XF install.wim install.esd install*.swm /R:2 /W:2 /NFL /NDL /NJH /NJS /NP | Out-Null
         if ($LASTEXITCODE -ge 8) { throw "cannot copy the files of the ISO (robocopy $LASTEXITCODE)" }
         Phase 'Taking the edition out of the image'
-        Dism-Run "/Export-Image /SourceImageFile:`"$wim`" /SourceIndex:$([int]$c.edition) /DestinationImageFile:`"$work`" /Compress:fast"
-        if (-not $was) { $null = Dismount-DiskImage -ImagePath $c.iso -ErrorAction SilentlyContinue; $mounted = $false }
-        $mount = $m
-        Dism-Run "/Mount-Image /ImageFile:`"$work`" /Index:1 /MountDir:`"$m`""
+        # Windows is unpacked to a virtual disk, as it is on a real one. Mounting the image instead hangs on some computers.
+        $v = "$($c.scratch)\work.vhdx"
+        [IO.File]::WriteAllText("$($c.scratch)\vhd.txt", "create vdisk file=`"$v`" maximum=65536 type=expandable`r`n", [Text.Encoding]::Default)
+        $null = Native "$sys\diskpart.exe" @('/s', "$($c.scratch)\vhd.txt")
+        $vhd = $v; $null = Mount-DiskImage -ImagePath $v -Access ReadWrite -NoDriveLetter
+        $n = $null; foreach ($i in 1..40) { $n = (Get-DiskImage -ImagePath $v).Number; if ($null -ne $n) { break }; Start-Sleep -Milliseconds 250 }
+        if ($null -eq $n -or (Get-Disk -Number $n).BusType -ne 'File Backed Virtual') { throw 'cannot open the virtual disk' }
+        Initialize-Disk -Number $n -PartitionStyle GPT
+        $part = New-Partition -DiskNumber $n -UseMaximumSize -AssignDriveLetter
+        $null = $part | Format-Volume -FileSystem NTFS -NewFileSystemLabel 'Windows' -Confirm:$false
+        $m = (Get-Partition -DiskNumber $n | Where-Object Offset -eq $part.Offset).DriveLetter
+        if (-not $m) { throw 'cannot assign a drive letter' }
+        $m = "$($m):\"
+        Dism-Run "/Apply-Image /ImageFile:`"$wim`" /Index:$([int]$c.edition) /ApplyDir:$m /EA /ScratchDir:`"$($c.scratch)`""
         Write-First $m
+        $img = @(Get-ChildItem $dir -Filter 'sources' | ForEach-Object { $_.FullName })[0]; if (-not $img) { throw 'the ISO has no folder named sources' }
+        [IO.File]::WriteAllText("$dir\Autounattend.xml", $c.unattend, (New-Object Text.UTF8Encoding $false))
+        if ($c.client) { [IO.File]::WriteAllText("$img\ei.cfg", "[Channel]`r`nRetail`r`n[VL]`r`n0`r`n", [Text.Encoding]::ASCII) }
         $sets = @($c.sets | Sort-Object level)
         foreach ($x in $sets) { # each level adds to the one before it
             if ($sets.Count -gt 1) { Info "Level $($x.level)" }
@@ -264,18 +272,9 @@ try {
             Clear-Registry ([int]$x.level)
             Close-Hives
             Phase 'Saving the image'
-            Dism-Run "/Commit-Image /MountDir:`"$m`" /Append"
-        }
-        Dism-Run "/Unmount-Image /MountDir:`"$m`" /Discard"; $mount = ''
-        $img = @(Get-ChildItem $dir -Filter 'sources' | ForEach-Object { $_.FullName })[0]; if (-not $img) { throw 'the ISO has no folder named sources' }
-        [IO.File]::WriteAllText("$dir\Autounattend.xml", $c.unattend, (New-Object Text.UTF8Encoding $false))
-        if ($c.client) { [IO.File]::WriteAllText("$img\ei.cfg", "[Channel]`r`nRetail`r`n[VL]`r`n0`r`n", [Text.Encoding]::ASCII) }
-        $i = 1
-        foreach ($x in $sets) {
-            $i++
-            Phase 'Making the image smaller'
             if (Test-Path "$img\install.wim") { Remove-Item "$img\install.wim" -Force -ErrorAction Stop }
-            Dism-Run "/Export-Image /SourceImageFile:`"$work`" /SourceIndex:$i /DestinationImageFile:`"$img\install.wim`" /DestinationName:`"$($c.name)`" /Compress:max"
+            Write-VolumeCache -DriveLetter $m[0]
+            Dism-Run "/Capture-Image /ImageFile:`"$img\install.wim`" /CaptureDir:$m /Name:`"$($c.name)`" /Compress:max /EA /ScratchDir:`"$($c.scratch)`""
             Phase 'Writing the ISO file'
             $sum = New-Iso $dir $x.out $x.label
             [Console]::Out.WriteLine('J ' + (ConvertTo-Json -Compress -InputObject ([pscustomobject]@{ path = $x.out; sha256 = "$sum" })))
@@ -350,7 +349,6 @@ catch { [Console]::Out.WriteLine("E $($_.Exception.Message)"); $script:bad = $tr
 finally {
     [GC]::Collect()
     foreach ($h in $script:hives) { Quiet "$sys\reg.exe" @('unload', "HKLM\$h") }
-    if ($mount) { Quiet "$sys\Dism.exe" @('/English', '/Unmount-Image', "/MountDir:$mount", '/Discard') }
-    if ($mounted) { $null = Dismount-DiskImage -ImagePath $c.iso -ErrorAction SilentlyContinue }
+    if ($vhd) { $null = Dismount-DiskImage -ImagePath $vhd -ErrorAction SilentlyContinue }
 }
 if ($script:bad) { exit 1 }

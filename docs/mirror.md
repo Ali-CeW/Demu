@@ -31,6 +31,8 @@ GET https://mirror.example.org/api/list/?path=/linux/debian/13/netinst
 ```
 
 - The program shows the newest file of each folder that matches the expected name.
+- All files of `/windows/windows-10` and `/windows/windows-11` are shown whose names start with `Windows_10_` or
+  `Windows_11_`. A name like `Windows_10_Pro_22H2_TR_Debloat_4_Max.iso` puts a file into the category Debloat.
 - Files without a SHA-256 are not shown, because they could not be checked.
 - Missing folders are skipped.
 - Redirects must stay on `https://`.

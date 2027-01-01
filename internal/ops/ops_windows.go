@@ -817,7 +817,7 @@ func (m *Manager) BuildISO(o osinst.ISOOptions) error {
 	if slices.Max(o.Levels) >= osinst.LevelAggressive {
 		stp = append(stp, "Removing extra parts of Windows")
 	}
-	stp = append(stp, "Writing settings", "Saving the image", "Making the image smaller", "Writing the ISO file", "Checking the ISO file")
+	stp = append(stp, "Writing settings", "Saving the image", "Writing the ISO file", "Checking the ISO file")
 	j.s = JobStatus{Key: ISOKey, Title: fmt.Sprintf("%s ISO", e.Name), State: "running", Phase: "Preparing", Percent: -1, Left: -1, Started: time.Now(), Log: []string{}, Steps: stp}
 	m.mu.Lock()
 	if m.jobs == nil {

@@ -89,7 +89,8 @@ async function usb() {
       const id = x => x.name + x.port + x.state;
       for (const k of since.keys()) if (!l.some(x => id(x) === k)) since.delete(k);
       for (const x of l) if (!since.has(id(x))) since.set(id(x), first ? 0 : Date.now());
-      const where = x => x.state === 'gone' ? x.left && !x.left.startsWith('0001') ? t('Last seen: {0}', date(x.left)) : '' : x.state === 'silent' ? t('Something is plugged in, but it does not answer. Check the power adapter, the cable and the port.') : x.hub ? t('Connected through a USB hub') : t('Connected directly to the computer');
+      const where = x => x.state === 'gone' ? x.left && !x.left.startsWith('0001') ? t('Last seen: {0}', date(x.left)) : '' : x.state === 'silent' ? t('Something is plugged in, but it does not answer. Check the power adapter, the cable and the port.')
+        + (x.arrived.startsWith('0001') ? '' : ' ' + t('Plugged in since {0}. If you connected your device later, this is a different one.', date(x.arrived))) : x.hub ? t('Connected through a USB hub') : t('Connected directly to the computer');
       update(box, html`<ul class="rows card">${l.map(x => html`<li class="${Date.now() - since.get(id(x)) < 9000 ? 'fresh' : ''}">${icon('usb')}<div class="grow"><b dir="auto">${x.name || t('Unknown USB device')}</b><small>${where(x)}</small></div><span class="state ${STATE[x.state][0]}"><i class="dot"></i>${t(STATE[x.state][1])}</span></li>`)}${!l.length && html`<li>${t('Windows sees no USB storage device.')}</li>`}</ul>`);
     } catch (e) { const box = $('#usb', d); if (box) put(box, note('crit', e.message)); }
     await wait(2000);

@@ -5,6 +5,7 @@ import { t, tb, K, bytes, pct, lang } from './i18n.js';
 import { S, disk, pref, setPref } from './store.js';
 import { loadPlan } from './disks.js';
 import { refreshLibrary, addIso, choices } from './systems.js';
+import { sorted, match, newFilter, filterBar, bindFilter } from './images.js';
 import { levels, levelButton } from './help.js';
 import { poll, go } from './main.js';
 
@@ -73,16 +74,25 @@ function installer(form) {
   const isos = $('#isos', form), box = $('#osForm', form), f = n => form.elements[n];
   const cur = () => list.find(x => x.path === form.querySelector('[name=iso]:checked')?.value);
   const win = im => im.kind === 'windows';
+  const filter = newFilter();
+  // The chosen system always stays in sight, so that nobody installs one that the search hides.
+  function show() {
+    let n = 0;
+    for (const r of $$('[name=iso]', isos)) { const on = match(filter, list.find(x => x.path === r.value)); n += on; r.closest('label').hidden = !on && !r.checked; }
+    if ($('#nohit', isos)) $('#nohit', isos).hidden = n > 0;
+  }
   async function refresh(pick) {
     put(isos, bar(-1));
-    try { list = (await refreshLibrary()).list; await choices(); } catch (e) { put(isos, note('crit', e.message)); return; }
+    try { list = sorted((await refreshLibrary()).list); await choices(); } catch (e) { put(isos, note('crit', e.message)); return; }
     if (!form.isConnected) return;
     const last = pick || pref('iso') || '';
-    put(isos, html`<fieldset><legend>${t('Which system?')}</legend>${list.length ? html`<div class="pick">${list.map(i => html`<label><input type="radio" name="iso" value="${i.path}" ${i.path === last || list.length === 1 ? raw('checked') : ''}><span><b>${win(i) ? i.path.split(/[\\/]/).pop().replace(/\.iso$/i, '').replaceAll('_', ' ') : i.name}</b><small><bdi>${i.path}</bdi></small></span></label>`)}</div>` : html`<p class="soft">${t('There is no installation image on this computer yet.')}</p>`}
+    put(isos, html`<fieldset><legend>${t('Which system?')}</legend>${list.length > 5 && filterBar(filter)}${list.length ? html`<div class="pick">${list.map(i => html`<label><input type="radio" name="iso" value="${i.path}" ${i.path === last || list.length === 1 ? raw('checked') : ''}><span><b>${i.title}</b><small><bdi>${i.path}</bdi></small></span></label>`)}</div><p class="soft" id="nohit" hidden>${t('No system matches the search.')}</p>` : html`<p class="soft">${t('There is no installation image on this computer yet.')}</p>`}
       <p style="margin-top:10px"><button class="btn sm" type="button" id="dl">${icon('install')}${t('Download a system')}</button> <button class="btn sm" type="button" id="add">${icon('plus')}${t('Add ISO file')}</button></p></fieldset>`);
     $('#dl', isos).onclick = () => { close(); go('systems'); };
     $('#add', isos).onclick = async e => { e.target.disabled = true; try { const im = await addIso(); if (im) await refresh(im.path); } catch (x) { toast(x.message, true); } e.target.disabled = false; };
+    if (list.length > 5) bindFilter(isos, filter, show);
     for (const r of $$('[name=iso]', isos)) r.onchange = fields;
+    show(); $('[name=iso]:checked', isos)?.closest('label').scrollIntoView({ block: 'nearest' });
     shown = null; fields();
   }
   function fields() {
@@ -110,7 +120,7 @@ function installer(form) {
     else put(box, html`${section(t('Computer'), html`<div class="fields">${input(t('Computer name'), 'hostname', { ph: 'server1', value: o.hostname })}${input(t('User name'), 'user', { value: o.user || 'admin1' })}${pw(t('Password'))}</div><p class="hint" style="margin-top:8px">${t('This user can run administrator commands with sudo.')}${im.kind === 'debian' ? ' ' + t('The installation needs an internet connection.') : ''}</p><div id="clean" style="margin-top:14px"></div>`)}${net}${remote(t('Turn on SSH'))}${more(html`${kb}${tz}${loc}`)}`);
     const n = f('net');
     if (n) (n.onchange = () => { $('#ip', box).hidden = n.value !== 'static'; })();
-    cleaner(im.kind, o.clean || (win(im) ? '2' : '1'));
+    cleaner(im.kind, im.clean ? '0' : o.clean || (win(im) ? '2' : '1'));
     if (win(im)) loadEditions(im);
   }
   function cleaner(system, value) {

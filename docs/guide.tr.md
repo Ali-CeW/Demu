@@ -68,7 +68,8 @@ Windows'un çalıştığı disk her zaman kilitlidir.
 
 ## Sistem kurma
 
-1. **Sistemler** sayfasından bir sistem indirin ya da kendi ISO dosyanızı ekleyin.
+1. **Sistemler** sayfasından bir sistem indirin ya da kendi ISO dosyanızı ekleyin. Aramayla, türe göre (Windows, Windows
+   Server, Linux, Sanallaştırma) ya da **Normal** ve **Debloat** seçimiyle hemen bulursunuz.
 2. Diski seçin, sistem kurmayı ve ardından ISO'yu seçin.
 3. Bilgisayar adı, kullanıcı ve şifre girin. Uzak Masaüstü (RDP) ya da SSH zaten açıktır.
 4. [Nelerin kaldırılacağını](#temizlik-debloat-seviyeleri) seçin.
@@ -108,7 +109,8 @@ Microsoft, değiştirilmiş Windows dosyalarının dağıtılmasına izin vermez
 [Ventoy](https://www.ventoy.net), üzerine kopyaladığınız her ISO'dan bilgisayar başlatabilen bir disk hazırlar.
 
 1. Ventoy'u diske kurun. Bu normalde diski siler.
-2. ISO dosyalarını diske kopyalayın, örneğin `OlfeISO` klasörüne.
+2. ISO dosyalarını diske kopyalayın, örneğin `OlfeISO` klasörünün `Normal` ve `Debloat`
+   alt klasörlerine. Program bu klasörlerdeki dosyaları da bulur.
 3. Bilgisayarı bu diskten başlatın ve menüden dosyayı seçin.
 
 Secure Boot açıksa Ventoy ilk açılışta mavi bir pencere gösterir. Oradaki adımlarla anahtarı ekleyin ya da Secure
