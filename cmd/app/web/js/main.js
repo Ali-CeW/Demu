@@ -13,7 +13,7 @@ const rawCur = raw('aria-current="page"');
 let timer = 0, beat = 0;
 
 function nav() {
-  const real = S.snap?.disks.filter(d => !isEmpty(d)).length, busy = S.jobs.filter(j => j.state === 'running').length, dl = Object.values(S.library?.downloads || {}).filter(d => d.running).length;
+  const real = S.snap?.disks.filter(d => !isEmpty(d)).length, busy = S.jobs.filter(j => j.state === 'running' && j.key !== 'iso').length, dl = Object.values(S.library?.downloads || {}).filter(d => d.running).length + S.jobs.some(j => j.state === 'running' && j.key === 'iso');
   const a = (id, ic, text, count) => html`<a href="#${id}" data-page="${id}" data-id="${id}" title="${text}" ${S.page === id ? rawCur : ''}>${icon(ic)}<span>${text}</span>${count ? html`<em class="count" style="font-style:normal">${count}</em>` : ''}</a>`;
   const [name, state, dot] = printerLine();
   update($('#nav'), html`<div class="brand"><img src="/ui/icon.png" alt=""><div>Disk Sentinel<small>Olfe</small></div></div>

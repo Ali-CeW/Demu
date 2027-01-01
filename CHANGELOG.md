@@ -22,6 +22,12 @@ First open source release.
   says so.
 - Remote access has its own section in the installation window: Remote Desktop on Windows and SSH on Linux. Both are on
   unless you turn them off.
+- Every system can be cleaned while it is installed, in four levels: Basic, Standard, Aggressive and Max. Max leaves only
+  the operating system. This works for Windows, Windows Server, Debian, Ubuntu and the Red Hat family; Proxmox has two
+  levels. A window lists everything that a level removes.
+- "Disk not listed?" shows live which USB storage devices Windows sees and when a missing one was last there.
+- Every page explains itself with the button "?", and there is a [user guide](docs/guide.md) in English and Turkish.
+- "Make a clean ISO" turns a Windows ISO into ready-made, cleaned ISO files that start with BIOS and UEFI.
 - The address of the ISO mirror can be changed.
 - Downloads show their speed, the write speed of the drive and the time left. Running jobs show all their steps, the
   write speed of the disk, the amount written and the time.

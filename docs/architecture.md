@@ -10,6 +10,7 @@ WebView2 window  --HTTP on 127.0.0.1-->  cmd/app
                                            |     |-- internal/pve      Proxmox in QEMU
                                            |     '-- internal/osinst   Linux in QEMU, Windows with DISM
                                            |-- internal/fetch       ISO downloads
+                                           |-- internal/usb         which USB devices Windows sees
                                            '-- internal/niimbot, sysprint, labels
 ```
 
@@ -88,3 +89,10 @@ lists to the interface, and `Validate` accepts only values from them. To add a k
 All messages are English. A message with values is made from a constant template, for example
 `fmt.Errorf("cannot open disk %d: %w", n, err)`. The language files use the same template as the key, with `{0}`, `{1}`
 instead of the values: `"cannot open disk {0}: {1}"`. If you change a message, change its key in all language files.
+
+## Clean-up levels
+
+`internal/osinst/clean.go` holds the lists of everything that the levels remove. The Linux scripts are built from them and
+the window "What is removed?" shows them. For Windows the work is done by `windows.ps1`, which matches the names of the
+image; change both together. On Debian and Ubuntu, apt simulates every removal first: a package stays when something that the
+system needs would go with it.

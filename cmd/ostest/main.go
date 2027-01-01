@@ -29,7 +29,9 @@ func main() {
 	flag.StringVar(&o.Timezone, "timezone", "UTC", "time zone")
 	flag.StringVar(&o.Locale, "locale", "en_US", "language and region")
 	flag.BoolVar(&o.Static, "static", false, "use the fixed address 192.168.77.50")
+	clean := flag.Int("clean", 0, "clean-up level, 0 to 4")
 	flag.Parse()
+	o.SSH, o.Clean = true, osinst.Level(*clean)
 	a := flag.Args()
 	if len(a) != 4 {
 		fmt.Fprintln(os.Stderr, "usage: ostest [flags] iso qemu-folder disk.raw work-folder")

@@ -9,6 +9,22 @@ import (
 	"olfe.tr/disksentinel-pro/internal/osinst/region"
 )
 
+// Level says how much is removed from a system.
+type Level int
+
+// The levels. Each one includes those before it.
+const (
+	LevelNone Level = iota
+	LevelLight
+	LevelStandard
+	LevelAggressive
+	LevelMax
+)
+
+var levelNames = [...]string{"Original", "Basic", "Standard", "Aggressive", "Max"}
+
+func (l Level) valid() bool { return l >= LevelNone && l <= LevelMax }
+
 // Options are the settings shared by Linux and Windows installations.
 type Options struct {
 	Hostname string `json:"hostname"`
@@ -22,13 +38,14 @@ type Options struct {
 	Timezone string `json:"timezone"` // IANA name, default UTC
 	Locale   string `json:"locale"`   // region.Locale ID, default en_US
 
+	Clean Level `json:"clean"` // which apps, parts or packages are removed, see CleanList
+
 	// Linux only
 	SSH bool `json:"ssh"`
 
 	// Windows only
 	Edition int    `json:"edition"`
 	Key     string `json:"productKey"`
-	Debloat bool   `json:"debloat"`
 	RDP     bool   `json:"rdp"`
 	BIOS    bool   `json:"bios"` // MBR for legacy BIOS
 }
@@ -71,6 +88,9 @@ var (
 func (o *Options) Validate(kind string) error {
 	for _, p := range []*string{&o.Hostname, &o.User, &o.CIDR, &o.Gateway, &o.DNS, &o.Key, &o.Keyboard, &o.Timezone, &o.Locale} {
 		*p = strings.TrimSpace(*p)
+	}
+	if !o.Clean.valid() {
+		return errors.New("this clean-up level does not exist")
 	}
 	win := kind == "windows"
 	max := 63

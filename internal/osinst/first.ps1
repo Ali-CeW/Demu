@@ -22,6 +22,8 @@ if ('@CIDR@') {
 }
 if ('@RDP@' -eq '1') {
     Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' fDenyTSConnections 0
+    # A computer that sleeps cannot be reached.
+    powercfg.exe /change standby-timeout-ac 0; powercfg.exe /change hibernate-timeout-ac 0
     Get-NetFirewallRule -Group '@FirewallAPI.dll,-28752' -ErrorAction SilentlyContinue | Enable-NetFirewallRule
 }
 Remove-Item "$env:WINDIR\Panther\unattend.xml" -Force -ErrorAction SilentlyContinue

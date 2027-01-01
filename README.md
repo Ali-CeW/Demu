@@ -25,8 +25,13 @@ print a label for it.
 - **Format:** prepares a disk for Windows as NTFS or exFAT.
 - **Install a system:** choose an ISO, a name and a password. The program installs Linux, Proxmox VE or
   Windows on the connected disk. Then put the disk into the target computer and start it.
+- **Clean systems:** Windows, Windows Server and Linux can be installed without advertising, unneeded apps, services and
+  packages, in four levels. Windows can also be turned into a clean ISO file.
+- **Find missing disks:** shows live which USB storage devices Windows sees and which ones do not answer.
 - **Labels:** designs disk labels with text, QR codes, barcodes and pictures, and prints them on NIIMBOT printers
   over Bluetooth, on every printer installed in Windows and on network label printers.
+
+New here? The [user guide](docs/guide.md) ([Türkçe](docs/guide.tr.md)) explains every page.
 
 ## Download
 
@@ -83,6 +88,21 @@ Good to know:
 - For Arabic, Greek, Hebrew, Russian and Ukrainian keyboards the US layout is installed as well, so that
   you can type passwords. Switch with Alt+Shift, on Windows also with Windows+Space.
 - The Proxmox installer offers fewer keyboards; the program tells you if yours is missing.
+- Every system can be cleaned while it is installed. Windows can also be turned into a new, clean ISO file (**Systems**,
+  **Make a clean ISO**). Every level includes those before it:
+
+  | Level | Windows 10, 11 | Windows Server | Linux |
+  | --- | --- | --- | --- |
+  | Original | Nothing is removed | Nothing | Nothing |
+  | Basic | Advertising, games, news, Copilot, trial apps | Suggestions | Reports to the makers, advertising |
+  | Standard | OneDrive and rarely used apps | Azure Arc, OneDrive | Snap, Bluetooth, modem, printing, web administration |
+  | Aggressive | Everything but Store, Edge and basic tools | Old parts, usage data | Services a server rarely needs |
+  | Max | Everything but the operating system | Edge and all extra apps | Manuals, Wi-Fi tools and all extras |
+
+  The program lists every single item behind **What is removed?**, and so does [docs/cleanup.md](docs/cleanup.md). Updates,
+  security, network and remote access work at every level. Without the Store, apps from the Store cannot be installed.
+  A clean ISO asks for the disk, the user name and the password; it never erases a disk by itself. Microsoft does
+  not allow passing on changed Windows files, so keep these ISO files for your own computers.
 - The language of Windows is the one of the ISO. Region, keyboard and time zone can be chosen.
 
 ### ISO files and licence keys
@@ -98,23 +118,8 @@ This project does **not** contain or distribute ISO files or licence keys.
 - You need a valid licence for every Windows that you install. The product key is optional during the
   installation and can be entered later.
 
-### Remove unneeded Windows apps
-
-This option is on by default for Windows and can be turned off. It removes the preinstalled apps from
-the image before the first start.
-
-**Kept:** Microsoft Store and its components, Windows Security, Notepad, Calculator, Paint, Snipping Tool,
-Photos, Camera, Sound Recorder, Media Player, Clock, Terminal, codecs, language packs, and components
-that Windows itself needs.
-
-**Removed:** all other preinstalled apps, for example Xbox, News, Weather, Clipchamp, Solitaire, Teams,
-new Outlook, Copilot, Feedback Hub, Get Help, Maps and Phone Link.
-
-**Turned off:** suggested apps and ads, advertising ID, widgets and news, Copilot, Recall, OneDrive sync and
-its automatic setup, web suggestions in the search box. Diagnostic data is limited to the required level.
-
-Microsoft Edge, Windows Update and Defender are not touched. In every case, automatic device encryption is
-turned off, because the disk moves to another computer. You can turn BitLocker on later.
+Automatic device encryption of Windows is turned off in every case, because the disk moves to another computer. You
+can turn BitLocker on later.
 
 ## Safety
 

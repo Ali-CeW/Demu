@@ -3,6 +3,7 @@ import { t, LANGS, setLang, lang } from './i18n.js';
 import { S } from './store.js';
 import { logo } from './label.js';
 import { rebuild } from './main.js';
+import { helpButton } from './help.js';
 
 export const theme = () => { const v = S.settings.theme; document.documentElement.dataset.theme = v === 'dark' || (v !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
@@ -15,7 +16,7 @@ export function mount(el) {
 const row = (a, b, c) => html`<div class="row"><div class="grow"><b>${a}</b>${b && html`<small>${b}</small>`}</div><div class="ctl">${c}</div></div>`;
 export function draw() {
   const el = $('#set'), s = S.settings; if (!el) return;
-  update(el, html`<div class="head"><div><h1>${t('Settings')}</h1></div></div>
+  update(el, html`<div class="head"><div><h1>${t('Settings')}</h1></div>${helpButton('settings')}</div>
   <section class="card">${row(t('Language'), lang === 'en' ? '' : 'Language', html`<select name="language" data-id="lang" aria-label="${t('Language')}"><option value="">${t('Same as Windows')}</option>${LANGS.map(([c, n]) => html`<option value="${c}" ${s.language === c ? raw('selected') : ''}>${n}</option>`)}</select>`)}
     ${row(t('Appearance'), '', html`<div class="seg" role="group" aria-label="${t('Appearance')}">${[['', t('Same as Windows')], ['light', t('Light')], ['dark', t('Dark')]].map(([v, n]) => html`<button data-theme-v="${v}" data-id="t${v}" aria-pressed="${(s.theme || '') === v}">${n}</button>`)}</div>`)}</section>
   <section class="sec"><h2>${t('Labels')}</h2><div class="card">${row(t('Company name'), t('Used by labels that contain the company field.'), html`<input name="company" data-id="co" maxlength="60" value="${s.company}" aria-label="${t('Company name')}">`)}

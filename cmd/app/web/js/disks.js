@@ -4,6 +4,7 @@ import { t, tb, K, num, pct, bytes, hours, temp, date, unit, speed, span } from 
 import { S, disk, job, running, isEmpty, render } from './store.js';
 import { openAction } from './actions.js';
 import { openPrint } from './print.js';
+import { helpButton } from './help.js';
 
 const CLS = { good: 'good', warning: 'warn', critical: 'crit' };
 export const cls = d => CLS[d.status] || 'unk';
@@ -49,9 +50,9 @@ export async function loadPlan(key) {
 let root, query = '', sure = false;
 export function mount(el) {
   root = el;
-  el.innerHTML = String(html`<div id="banner"></div><div class="split"><section class="list"><header><h2>${t('Disks')}</h2><button class="btn ghost icon sm" id="reload" title="${t('Read again')}" aria-label="${t('Read again')}">${icon('refresh')}</button></header>
+  el.innerHTML = String(html`<div id="banner"></div><div class="split"><section class="list"><header><h2>${t('Disks')}</h2><button class="btn ghost icon sm" id="reload" title="${t('Read again')}" aria-label="${t('Read again')}">${icon('refresh')}</button>${helpButton('disks')}</header>
     <div class="search" id="dsearch" hidden>${icon('search')}<input type="search" placeholder="${t('Model or serial number')}" aria-label="${t('Search disks')}"></div><nav class="items" id="items" aria-label="${t('Disks')}"></nav>
-    <footer><label class="check"><input type="checkbox" id="hid" ${S.showHidden ? raw('checked') : ''}><span>${t('Show hidden disks')}</span></label></footer></section><section class="page" id="view"></section></div>`);
+    <footer><label class="check"><input type="checkbox" id="hid" ${S.showHidden ? raw('checked') : ''}><span>${t('Show hidden disks')}</span></label><button class="link" type="button" data-usb>${t('Disk not listed?')}</button></footer></section><section class="page" id="view"></section></div>`);
   $('#reload', el).onclick = () => load(true);
   $('#hid', el).onchange = e => { S.showHidden = e.target.checked; load(false); };
   $('#dsearch input', el).oninput = e => { query = e.target.value.trim().toLocaleLowerCase(); draw(); };
@@ -89,7 +90,7 @@ function waiting(d) {
     <li>${t('Plug the USB cable of the dock directly into the computer instead of a hub.')}</li>
     <li>${t('Take the disk out, push it in fully and try the other bay if there is one.')}</li>
     <li>${t('Turn on "Show hidden disks". The disk may have been hidden earlier.')}</li></ol>
-    <p class="soft">${t('A disk without a drive letter in Windows Explorer is fine. Linux, Proxmox and VMware disks do not show there but do show here.')}</p></section>`;
+    <p class="soft">${t('A disk without a drive letter in Windows Explorer is fine. Linux, Proxmox and VMware disks do not show there but do show here.')}</p><p style="margin-top:14px"><button class="btn" type="button" data-usb data-id="usb">${icon('usb')}${t('What Windows sees on USB')}</button></p></section>`;
 }
 
 const badSectors = d => d.reallocatedSectors == null && d.pendingSectors == null && !d.nvme ? null : (d.reallocatedSectors || 0) + (d.pendingSectors || 0) + (d.uncorrectableSectors || 0) + (d.nvme?.mediaErrors || 0);
@@ -101,7 +102,7 @@ function detail(d) {
   return html`<div class="head"><div><h1 class="sel"><bdi>${name(d)}</bdi></h1><div class="meta"><span>${bytes(d.sizeBytes)}</span><span>${d.mediaType || t('Unknown type')}${d.busType && d.busType !== d.mediaType ? `, ${d.busType}` : ''}</span>${d.driveLetters?.length ? html`<span>${d.driveLetters.join(' ')}</span>` : ''}
       <button class="copy" data-do="copy" data-id="copy" title="${t('Copy serial number')}"><bdi>${d.serial || t('No serial number')}</bdi>${d.serial && icon('copy')}</button></div></div>
       <button class="btn" data-do="label" data-id="label">${icon('label')}${t('Print label')}</button><button class="btn ghost" data-do="${d.hidden ? 'unhide' : 'hide'}" data-id="hide">${icon(d.hidden ? 'show' : 'hide')}${d.hidden ? t('Show again') : t('Hide')}</button></div>
-  ${j && jobCard(j)}
+  ${j && jobCard(j, sure)}
   <section class="card"><div class="pad health ${c}"><div class="big">${d.health >= 0 ? pct(d.health) : icon(pic(d))}</div><div><h2>${verdict(d)}</h2><p>${t(VERDICT[c][1])}</p></div>
     ${d.health >= 0 && html`<div class="scale" aria-hidden="true"><i style="width:${d.health}%"></i></div><div class="ends" aria-hidden="true"><span>${num(0)}</span><span>${num(50)}</span><span>${num(100)}</span></div>`}
     ${probs.length ? html`<ul class="probs">${probs.map(x => html`<li>${icon('warn')}<span>${tb(x)}</span></li>`)}</ul>` : ''}</div>
@@ -144,10 +145,11 @@ const figures = j => html`<dl class="figures">${[
 ].map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>`;
 const steps = j => j.steps?.length > 1 ? html`<ol class="steps">${j.steps.map((s, i) => html`<li class="${i < j.step ? 'past' : i === j.step ? 'here' : ''}" ${i === j.step ? raw('aria-current="step"') : ''}>${i < j.step ? icon('check') : html`<i></i>`}<span>${tb(s)}</span></li>`)}</ol>` : '';
 
-function jobCard(j) {
+export function jobCard(j, sure) {
+  const iso = j.key === 'iso';
   const log = j.log?.length ? html`<details id="d-log"><summary>${t('Detailed log')}</summary><div class="log" data-keep="log">${j.log.join('\n')}</div></details>` : '';
-  if (j.state === 'running') return html`<section class="card pad job" role="status"><h2>${tb(j.title)}</h2><div class="now"><span>${tb(j.phase)}</span><b>${j.percent >= 0 ? pct(Math.floor(j.percent)) : ''}</b></div>${bar(j.percent)}${figures(j)}<p class="soft num">${tb(j.detail) || raw('&nbsp;')}</p>${steps(j)}<div class="warn">${note('warn', t('Do not unplug the disk or switch off the dock or the computer until this is finished.'))}</div>${log}
-    <p style="margin-top:14px">${sure ? html`<button class="btn danger" data-do="cancel" data-id="cancel">${t('Yes, stop and leave the disk unfinished')}</button> <button class="btn" data-do="keep" data-id="keep">${t('Continue')}</button>` : html`<button class="btn" data-do="cancel" data-id="cancel">${t('Stop')}</button>`}</p></section>`;
+  if (j.state === 'running') return html`<section class="card pad job" role="status"><h2>${tb(j.title)}</h2><div class="now"><span>${tb(j.phase)}</span><b>${j.percent >= 0 ? pct(Math.floor(j.percent)) : ''}</b></div>${bar(j.percent)}${figures(j)}<p class="soft num">${tb(j.detail) || raw('&nbsp;')}</p>${steps(j)}<div class="warn">${note('warn', iso ? t('Leave the program open until this is finished.') : t('Do not unplug the disk or switch off the dock or the computer until this is finished.'))}</div>${log}
+    <p style="margin-top:14px">${sure ? html`<button class="btn danger" data-do="cancel" data-id="cancel">${iso ? t('Yes, stop') : t('Yes, stop and leave the disk unfinished')}</button> <button class="btn" data-do="keep" data-id="keep">${t('Continue')}</button>` : html`<button class="btn" data-do="cancel" data-id="cancel">${t('Stop')}</button>`}</p></section>`;
   const ok = j.state === 'done';
   return html`<section class="card pad job" role="status"><h2>${tb(j.title)}</h2><div class="${ok ? 'good' : 'crit'}" style="margin-top:12px">${note(ok ? 'good' : 'crit', html`<b>${ok ? t('Finished.') : j.state === 'canceled' ? t('Stopped.') : t('Failed.')}</b> ${tb(j.message)}`)}</div>${!ok && log}<p style="margin-top:14px"><button class="btn" data-do="dismiss" data-id="dismiss">${t('OK')}</button></p></section>`;
 }

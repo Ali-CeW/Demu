@@ -49,6 +49,8 @@ const P = {
   back: '<rect x="4" y="4" width="12" height="12" rx="1.5"/><path d="M19 8h1v10.5a1.5 1.5 0 0 1-1.5 1.5H8v-1" /><path d="M8 8h4v4H8z" fill="currentColor"/>',
   bluetooth: '<path d="m7 7.5 10 9L12 21V3l5 4.5-10 9"/>',
   network: '<path d="M9 4h6v5H9zM4 15h6v5H4zM14 15h6v5h-6zM12 9v3M7 15v-3h10v3"/>',
+  help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.4v.01"/>',
+  usb: '<path d="M8 10V4h8v6M6.5 10h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM10.5 7v.01M13.5 7v.01"/>',
   battery: '<rect x="3" y="8" width="16" height="8.5" rx="2"/><path d="M21.5 11v2.5"/>',
   left: '<path d="M4 6h16M4 11h10M4 16h13"/>', center: '<path d="M4 6h16M7 11h10M5.5 16h13"/>', right: '<path d="M4 6h16M10 11h10M7 16h13"/>',
 };

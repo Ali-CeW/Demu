@@ -74,7 +74,7 @@ printf 'source /etc/network/interfaces.d/*\n\nauto lo\niface lo inet loopback\n'
 echo ` + b64(o.nmConnection()) + ` | base64 -d > ` + nmDir + `/olfe.nmconnection
 chmod 600 ` + nmDir + `/olfe.nmconnection
 systemctl enable ` + services + `
-` + o.setLocale() + `grep -q MODULES=most /etc/initramfs-tools/initramfs.conf || { echo "MODULES=most" > /etc/initramfs-tools/conf.d/olfe; }
+` + o.cleanAPT(&cleanDebian) + o.setLocale() + `grep -q MODULES=most /etc/initramfs-tools/initramfs.conf || { echo "MODULES=most" > /etc/initramfs-tools/conf.d/olfe; }
 update-initramfs -u -k all
 sync
 trap - EXIT
@@ -165,7 +165,7 @@ echo ` + b64(net) + ` | base64 -d > /etc/netplan/01-olfe.yaml
 chmod 600 /etc/netplan/01-olfe.yaml
 mkdir -p /etc/cloud/cloud.cfg.d
 echo 'network: {config: disabled}' > /etc/cloud/cloud.cfg.d/99-olfe-network.cfg
-` + o.setLocale() + `update-initramfs -u -k all
+` + o.cleanAPT(&cleanUbuntu) + o.setLocale() + `update-initramfs -u -k all
 sync
 rm -f /root/olfe-final.sh
 `
@@ -297,7 +297,7 @@ rm -f ` + nmDir + `/*
 echo ` + b64(o.nmConnection()) + ` | base64 -d > ` + nmDir + `/olfe.nmconnection
 chmod 600 ` + nmDir + `/olfe.nmconnection
 echo LANG=` + o.loc().Lang() + ` > /etc/locale.conf
-dracut --no-hostonly --regenerate-all --force
+` + o.cleanDNF() + `dracut --no-hostonly --regenerate-all --force
 sync
 echo OLFE-OK > /dev/ttyS1
 %end

@@ -6,6 +6,7 @@ import { S, disk, isEmpty, pref, setPref } from './store.js';
 import { draw as paintLabel, labelData, starters, templates, SIZES, FIELDS, FONTS } from './label.js';
 import { openPrint, dpi } from './print.js';
 import { pickImage } from './settings.js';
+import { helpButton } from './help.js';
 
 const ADD = [['text', 'text', K('Text')], ['qr', 'qr', K('QR code')], ['barcode', 'barcode', K('Barcode')], ['image', 'image', K('Picture')], ['line', 'line', K('Line')], ['rect', 'rect', K('Frame')], ['gauge', 'gauge', K('Health bar')]];
 const NAMES = Object.fromEntries(ADD.map(a => [a[0], a[2]]));
@@ -42,9 +43,9 @@ const all = () => { fitScale(); boxes(); props(); picture(); buttons(); };
 function side() {
   const mine = S.templates || [];
   const item = (x, i, k) => html`<button class="tpl" data-${raw(k)}="${i}" aria-current="${k === 'mine' && tpl.id === x.id}"><b><bdi>${x.name || t('Unnamed label')}</bdi></b><small class="num">${size(x.widthMm, x.heightMm)}</small></button>`;
-  const el = put($('#tpls'), html`<h3>${t('My labels')}</h3>${mine.length ? mine.map((x, i) => item(x, i, 'mine')) : html`<p class="hint" style="padding:0 8px">${t('Nothing saved yet.')}</p>`}<h3>${t('Start from')}</h3>${starters().map((x, i) => item(x, i, 'start'))}<h3>${t('File')}</h3><button class="tpl" data-io="in"><b>${t('Import')}</b></button><button class="tpl" data-io="out"><b>${t('Export')}</b></button>`);
+  const el = put($('#tpls'), html`<div class="top"><h3>${t('My labels')}</h3>${helpButton('labels')}</div>${mine.length ? mine.map((x, i) => item(x, i, 'mine')) : html`<p class="hint" style="padding:0 8px">${t('Nothing saved yet.')}</p>`}<h3>${t('Start from')}</h3>${starters().map((x, i) => item(x, i, 'start'))}<h3>${t('File')}</h3><button class="tpl" data-io="in"><b>${t('Import')}</b></button><button class="tpl" data-io="out"><b>${t('Export')}</b></button>`);
   el.onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
+    const b = e.target.closest('.tpl'); if (!b) return;
     if (b.dataset.io) return b.dataset.io === 'in' ? importFile() : exportFile();
     const x = b.dataset.mine ? mine[+b.dataset.mine] : starters()[+b.dataset.start];
     ask(() => { use(x); setPref('draft', null); toolbar(); side(); all(); });

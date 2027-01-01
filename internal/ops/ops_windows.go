@@ -99,7 +99,7 @@ type job struct {
 	mu     sync.Mutex
 	s      JobStatus
 	cancel context.CancelFunc
-	number int
+	device string // whose write counter is shown
 	action string
 	since  time.Time // start of the phase
 	before int64     // Written at the start of the phase
@@ -148,7 +148,7 @@ func (j *job) watch(ctx context.Context) {
 	t := time.NewTicker(time.Second)
 	defer t.Stop()
 	for {
-		n, err := raw.Written(raw.Path(j.number))
+		n, err := raw.Written(j.device)
 		if err == nil {
 			if start < 0 || n < last {
 				start = n - j.status().Written
@@ -193,8 +193,11 @@ func steps(r *Request) []string {
 		return []string{prepare, "Preparing the Proxmox ISO", "Checking the disk again", del, "Installing Proxmox", check}
 	case r.Action == "os" && r.edition != nil:
 		l := []string{del, "Opening the Windows ISO", stepPartition, "Copying Windows to the disk"}
-		if r.OS.Debloat {
+		if r.OS.Clean > osinst.LevelNone {
 			l = append(l, "Removing unneeded apps")
+		}
+		if r.OS.Clean >= osinst.LevelStandard {
+			l = append(l, "Removing extra parts of Windows")
 		}
 		return append(l, "Writing settings", "Preparing startup")
 	case r.Action == "os":
@@ -202,7 +205,11 @@ func steps(r *Request) []string {
 		if r.image.Kind == "debian" {
 			l = append(l, "Adding hardware drivers")
 		}
-		return append(l, "Adding UEFI boot", "Shutting down", check)
+		l = append(l, "Adding UEFI boot")
+		if r.OS.Clean > osinst.LevelNone {
+			l = append(l, "Removing unneeded packages")
+		}
+		return append(l, "Shutting down", check)
 	}
 	return nil // one step only
 }
@@ -366,7 +373,7 @@ func (m *Manager) Running(installOnly bool) int {
 	defer m.mu.Unlock()
 	n := 0
 	for _, j := range m.jobs {
-		if j.status().State == "running" && (!installOnly || j.action == "pve" || j.action == "os") {
+		if j.status().State == "running" && (!installOnly || j.action == "pve" || j.action == "os" || j.action == "iso") {
 			n++
 		}
 	}
@@ -515,7 +522,7 @@ func (m *Manager) Start(r Request) error {
 		}
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	j := &job{cancel: cancel, number: p.Disk.Number, action: r.Action}
+	j := &job{cancel: cancel, device: raw.Path(p.Disk.Number), action: r.Action}
 	title := titles[r.Action]
 	if r.edition != nil {
 		title = fmt.Sprintf("%s installation", r.edition.Name)
@@ -761,6 +768,102 @@ func (m *Manager) Editions(ctx context.Context, iso string) ([]osinst.Edition, e
 		m.editions[k] = l
 	}
 	return l, err
+}
+
+// BuildISO makes cleaned Windows images. It needs no disk, so the job has the
+// fixed key ISOKey.
+func (m *Manager) BuildISO(o osinst.ISOOptions) error {
+	if m.Running(true) > 0 {
+		return errors.New("another installation is running; wait until it is finished")
+	}
+	l, err := m.Editions(context.Background(), o.ISO)
+	if err != nil {
+		return err
+	}
+	i := slices.IndexFunc(l, func(e osinst.Edition) bool { return e.Index == o.Edition })
+	if i < 0 {
+		return errors.New("the ISO does not contain the chosen Windows edition")
+	}
+	e := l[i]
+	files, err := o.Files(&e)
+	if err != nil {
+		return err
+	}
+	for _, f := range files {
+		if strings.EqualFold(f.Path, o.ISO) {
+			return errors.New("the new ISO file would replace the one it is made from")
+		}
+	}
+	if err := os.MkdirAll(o.Dir, 0o755); err != nil {
+		return err
+	}
+	st, err := os.Stat(o.ISO)
+	if err != nil {
+		return err
+	}
+	// Unpacked Windows, the working image and the files for the ISO.
+	if !room(m.WorkDir, e.Size+3*st.Size()) {
+		return fmt.Errorf("there is not enough free space in %s, choose another folder", m.WorkDir)
+	}
+	if !room(o.Dir, int64(len(files))*st.Size()) {
+		return fmt.Errorf("there is not enough free space in %s, choose another folder", o.Dir)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	j := &job{cancel: cancel, device: `\\.\` + filepath.VolumeName(m.WorkDir), action: "iso", since: time.Now()}
+	stp := []string{"Opening the Windows ISO", "Copying the files of the ISO", "Taking the edition out of the image"}
+	if slices.Max(o.Levels) > osinst.LevelNone {
+		stp = append(stp, "Removing unneeded apps")
+	}
+	if slices.Max(o.Levels) >= osinst.LevelAggressive {
+		stp = append(stp, "Removing extra parts of Windows")
+	}
+	stp = append(stp, "Writing settings", "Saving the image", "Making the image smaller", "Writing the ISO file", "Checking the ISO file")
+	j.s = JobStatus{Key: ISOKey, Title: fmt.Sprintf("%s ISO", e.Name), State: "running", Phase: "Preparing", Percent: -1, Left: -1, Started: time.Now(), Log: []string{}, Steps: stp}
+	m.mu.Lock()
+	if m.jobs == nil {
+		m.jobs = map[string]*job{}
+	}
+	if old := m.jobs[ISOKey]; old != nil && old.status().State == "running" {
+		m.mu.Unlock()
+		cancel()
+		return errors.New("another installation is running; wait until it is finished")
+	}
+	m.jobs[ISOKey] = j
+	m.mu.Unlock()
+	go func() {
+		defer cancel()
+		go j.watch(ctx)
+		var warn []string
+		made, err := osinst.CleanISO(ctx, &o, &e, m.WorkDir, m.Attach, j.phase, func(p float64) { j.set(func(s *JobStatus) { s.Percent = p }) }, j.line, func(t string) { warn = append(warn, t) })
+		j.set(func(s *JobStatus) {
+			s.Finished = time.Now()
+			switch {
+			case err == nil:
+				var names []string
+				for _, f := range made {
+					names = append(names, filepath.Base(f.Path))
+				}
+				s.State, s.Percent, s.Message = "done", 100, fmt.Sprintf("Saved in %s: %s", o.Dir, strings.Join(names, ", "))
+				if len(warn) > 0 {
+					s.Message += "\n" + warn[0]
+				}
+			case errors.Is(err, context.Canceled):
+				s.State, s.Message = "canceled", "No ISO file was made."
+			default:
+				s.State, s.Message = "failed", err.Error()
+			}
+		})
+	}()
+	return nil
+}
+
+// ISOKey is the key of the job that makes ISO files.
+const ISOKey = "iso"
+
+func room(dir string, need int64) bool {
+	var free uint64
+	p, err := windows.UTF16PtrFromString(dir)
+	return err != nil || windows.GetDiskFreeSpaceEx(p, &free, nil, nil) != nil || free > uint64(need)
 }
 
 func (j *job) line(l string) {

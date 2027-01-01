@@ -5,6 +5,7 @@ import { t, tb, K, bytes, pct, lang } from './i18n.js';
 import { S, disk, pref, setPref } from './store.js';
 import { loadPlan } from './disks.js';
 import { refreshLibrary, addIso, choices } from './systems.js';
+import { levels, levelButton } from './help.js';
 import { poll, go } from './main.js';
 
 const TITLE = { os: K('Install a system'), format: K('Format for Windows'), zero: K('Erase completely'), clean: K('Delete all partitions'), delete: K('Delete partition') };
@@ -102,14 +103,22 @@ function installer(form) {
     const net = section(t('Network'), html`${select(t('How does it get its address?'), 'net', [['dhcp', t('Automatically (DHCP)')], ['static', t('I enter a fixed address')]], o.net || 'dhcp')}<div class="fields three" id="ip" style="margin-top:14px">${ip}</div>`);
     const remote = label => section(t('Remote access'), html`<label class="check"><input type="checkbox" name="remote" ${o.remote === false ? '' : raw('checked')}><span>${label}<span class="hint" id="rhint">${t(REMOTE)}</span></span></label>`);
     const more = h => html`<details><summary>${t('More settings')}</summary><div class="fields">${h}</div></details>`;
-    if (im.kind === 'pve') put(box, html`${section(t('Server'), html`<div class="fields">${input(t('Server name'), 'fqdn', { ph: 'pve1.example.com', value: o.fqdn })}${input(t('Email for notifications'), 'email', { type: 'email', value: o.email })}${pw(t('Password for root'))}</div>`)}${section(t('Network of the place where the server will run'), html`<div class="fields three">${ip}</div>`)}${more(html`${select(t('File system'), 'pfs', [['ext4', 'ext4'], ['xfs', 'xfs']], o.pfs || 'ext4')}${kb}${tz}${loc}`)}`);
-    else if (win(im)) put(box, html`${section('Windows', html`<label class="field"><span>${t('Edition')}</span><select name="edition" required><option value="">${t('Reading the image…')}</option></select></label><label class="check" style="margin-top:14px"><input type="checkbox" name="debloat" ${o.debloat === false ? '' : raw('checked')}><span>${t('Remove unneeded apps and advertising')}<span class="hint">${t('For example Xbox, News, Clipchamp, Copilot and OneDrive. Store, Defender, Calculator and Photos stay.')}</span></span></label>`)}
+    if (im.kind === 'pve') put(box, html`${section(t('Server'), html`<div class="fields">${input(t('Server name'), 'fqdn', { ph: 'pve1.example.com', value: o.fqdn })}${input(t('Email for notifications'), 'email', { type: 'email', value: o.email })}${pw(t('Password for root'))}</div><div id="clean" style="margin-top:14px"></div>`)}${section(t('Network of the place where the server will run'), html`<div class="fields three">${ip}</div>`)}${more(html`${select(t('File system'), 'pfs', [['ext4', 'ext4'], ['xfs', 'xfs']], o.pfs || 'ext4')}${kb}${tz}${loc}`)}`);
+    else if (win(im)) put(box, html`${section('Windows', html`<label class="field"><span>${t('Edition')}</span><select name="edition" required><option value="">${t('Reading the image…')}</option></select></label><div id="clean" style="margin-top:14px"></div>`)}
       ${section(t('Computer'), html`<div class="fields">${input(t('Computer name'), 'hostname', { max: 15, value: o.hostname || 'PC-01' })}${input(t('User name'), 'user', { max: 20, value: o.user, id: 'wuser' })}${pw(t('Password'))}${input(t('Product key (optional)'), 'productKey', { ph: 'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX', opt: true, cls: 'full' })}</div>`)}${net}${remote(html`${t('Turn on Remote Desktop')} <bdi>(RDP)</bdi>`)}
       ${more(html`${select(t('How the computer starts'), 'fw', [['uefi', t('UEFI (computers since about 2012)')], ['bios', t('Old BIOS')]], o.fw || 'uefi')}${kb}${tz}${loc}`)}`);
-    else put(box, html`${section(t('Computer'), html`<div class="fields">${input(t('Computer name'), 'hostname', { ph: 'server1', value: o.hostname })}${input(t('User name'), 'user', { value: o.user || 'admin1' })}${pw(t('Password'))}</div><p class="hint" style="margin-top:8px">${t('This user can run administrator commands with sudo.')}${im.kind === 'debian' ? ' ' + t('The installation needs an internet connection.') : ''}</p>`)}${net}${remote(t('Turn on SSH'))}${more(html`${kb}${tz}${loc}`)}`);
+    else put(box, html`${section(t('Computer'), html`<div class="fields">${input(t('Computer name'), 'hostname', { ph: 'server1', value: o.hostname })}${input(t('User name'), 'user', { value: o.user || 'admin1' })}${pw(t('Password'))}</div><p class="hint" style="margin-top:8px">${t('This user can run administrator commands with sudo.')}${im.kind === 'debian' ? ' ' + t('The installation needs an internet connection.') : ''}</p><div id="clean" style="margin-top:14px"></div>`)}${net}${remote(t('Turn on SSH'))}${more(html`${kb}${tz}${loc}`)}`);
     const n = f('net');
     if (n) (n.onchange = () => { $('#ip', box).hidden = n.value !== 'static'; })();
+    cleaner(im.kind, o.clean || (win(im) ? '2' : '1'));
     if (win(im)) loadEditions(im);
+  }
+  function cleaner(system, value) {
+    const list = levels(system), el = $('#clean', box);
+    if (!el) return;
+    put(el, html`${select(t('What should be removed?'), 'clean', list.map(([n, x]) => [String(n), t(x)]), value)}<p class="hint level"><span id="chint"></span> <span id="cmore"></span></p>`);
+    const s = f('clean');
+    (s.onchange = () => { const n = +s.value; s.title = $('#chint', el).textContent = t(list[n][2]); put($('#cmore', el), levelButton(system, Math.max(1, n))); })();
   }
   async function loadEditions(im) {
     const ed = f('edition');
@@ -117,7 +126,7 @@ function installer(form) {
     if (!ed.isConnected) return;
     put(ed, html`${editions.map(e => html`<option value="${e.index}">${e.name}${e.core ? ` (${t('no desktop, command line only')})` : ''}</option>`)}`);
     ed.value = (editions.find(e => /Pro(fessional)?$/.test(e.edition)) || editions.find(e => e.server && !e.core) || editions[0])?.index;
-    (ed.onchange = () => { const e = editions.find(x => x.index === +ed.value); $('#wuser', box).hidden = !!e?.server; $('[name=password]', box).closest('label').firstElementChild.textContent = e?.server ? t('Password for Administrator') : t('Password'); home(/^Core/.test(e?.edition || '')); })();
+    (ed.onchange = () => { const e = editions.find(x => x.index === +ed.value); $('#wuser', box).hidden = !!e?.server; cleaner(e?.server ? 'server' : 'windows', f('clean').value); $('[name=password]', box).closest('label').firstElementChild.textContent = e?.server ? t('Password for Administrator') : t('Password'); home(/^Core/.test(e?.edition || '')); })();
   }
   function home(on) { // Windows Home cannot be reached by Remote Desktop
     const r = f('remote');
@@ -143,8 +152,8 @@ function installer(form) {
     },
     request() {
       const im = cur(), pass = f('password').value;
-      if (im.kind === 'pve') { const pve = { fs: v('pfs'), password: pass }; for (const k of ['fqdn', 'email', 'cidr', 'gateway', 'dns', 'timezone', 'keyboard', 'locale']) pve[k] = v(k); return { action: 'pve', iso: im.path, pve }; }
-      const os = { password: pass, static: v('net') === 'static', edition: +v('edition') || 0, bios: v('fw') === 'bios', debloat: !!v('debloat'), rdp: win(im) && v('remote'), ssh: !win(im) && v('remote') };
+      if (im.kind === 'pve') { const pve = { fs: v('pfs'), password: pass, clean: +v('clean') || 0 }; for (const k of ['fqdn', 'email', 'cidr', 'gateway', 'dns', 'timezone', 'keyboard', 'locale']) pve[k] = v(k); return { action: 'pve', iso: im.path, pve }; }
+      const os = { password: pass, static: v('net') === 'static', edition: +v('edition') || 0, bios: v('fw') === 'bios', clean: +v('clean') || 0, rdp: win(im) && v('remote'), ssh: !win(im) && v('remote') };
       for (const k of ['hostname', 'user', 'cidr', 'gateway', 'dns', 'keyboard', 'timezone', 'locale', 'productKey']) os[k] = v(k);
       if (win(im) && editions.find(e => e.index === os.edition)?.server) os.user = 'Administrator';
       return { iso: im.path, os };

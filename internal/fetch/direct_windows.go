@@ -1,6 +1,11 @@
 package fetch
 
 import (
+	"cmp"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
 	"io"
 	"os"
 	"unsafe"
@@ -26,6 +31,33 @@ func openDirect(path string) (*direct, error) {
 		return nil, &os.PathError{Op: "open", Path: path, Err: err}
 	}
 	return &direct{h}, nil
+}
+
+// Sum is the SHA-256 of a file as it is on the drive.
+func Sum(ctx context.Context, path string, progress func(done, total int64)) (string, error) {
+	st, err := os.Stat(path)
+	if err != nil {
+		return "", err
+	}
+	d, err := openDirect(path)
+	if err != nil {
+		return "", err
+	}
+	defer d.Close()
+	h, buf := sha256.New(), buffer(4<<20)
+	for at := int64(0); at < st.Size(); {
+		if err := ctx.Err(); err != nil {
+			return "", err
+		}
+		n, err := d.ReadAt(buf, at)
+		if n <= 0 {
+			return "", fmt.Errorf("cannot read the file: %w", cmp.Or(err, io.ErrUnexpectedEOF))
+		}
+		_, _ = h.Write(buf[:n])
+		at += int64(n)
+		progress(at, st.Size())
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
 func (d *direct) Close() error { return windows.CloseHandle(d.h) }

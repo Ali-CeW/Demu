@@ -5,6 +5,7 @@ import (
 	"net/mail"
 	"net/netip"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"olfe.tr/disksentinel-pro/internal/osinst/region"
@@ -26,6 +27,7 @@ type Options struct {
 	Keyboard string `json:"keyboard"` // region.Keyboard ID or Proxmox name, default us
 	Timezone string `json:"timezone"` // IANA name, default UTC
 	FS       string `json:"fs"`
+	Clean    int    `json:"clean"` // 1: package source without subscription, 2: also no HA services
 }
 
 var (
@@ -101,6 +103,9 @@ func (o *Options) Validate() error {
 	if !region.InZoneTab(o.Timezone) {
 		return fmt.Errorf("the Proxmox installer has no such time zone, choose a city with the same time")
 	}
+	if o.Clean < 0 || o.Clean > 2 {
+		return fmt.Errorf("this clean-up level does not exist")
+	}
 	if o.FS != "ext4" && o.FS != "xfs" {
 		return fmt.Errorf("the file system must be ext4 or xfs")
 	}
@@ -145,7 +150,7 @@ ordering = "before-network"
 	return []ExtraFile{
 		{Name: "auto-installer-mode.toml", Data: []byte("mode = \"iso\"\n")},
 		{Name: "answer.toml", Data: []byte(ans)},
-		{Name: "proxmox-first-boot", Data: []byte(firstBoot), Exec: true},
+		{Name: "proxmox-first-boot", Data: []byte(strings.Replace(firstBoot, "@CLEAN@", strconv.Itoa(o.Clean), 1)), Exec: true},
 	}, nil
 }
 
@@ -158,6 +163,22 @@ if grep -qs "console=ttyS" /etc/default/grub.d/installer.cfg; then
     rm -f /etc/default/grub.d/installer.cfg
     update-grub
 fi
+clean=@CLEAN@
+if [ "$clean" -ge 1 ]; then
+    cd /etc/apt/sources.list.d
+    . /etc/os-release
+    for f in *enterprise*.sources ceph.sources; do # Proxmox VE 9
+        [ -f "$f" ] && grep -q enterprise.proxmox.com "$f" && { sed -i '/^Enabled:/d; /^Types:/i Enabled: false' "$f"; deb822=1; }
+    done
+    sed -i '/enterprise\.proxmox\.com/s/^deb/# deb/' ./*.list 2>/dev/null # Proxmox VE 8
+    if [ -n "$deb822" ]; then
+        printf 'Types: deb\nURIs: http://download.proxmox.com/debian/pve\nSuites: %s\nComponents: pve-no-subscription\nSigned-By: /usr/share/keyrings/proxmox-archive-keyring.gpg\n' "$VERSION_CODENAME" > olfe-pve.sources
+    else
+        echo "deb http://download.proxmox.com/debian/pve $VERSION_CODENAME pve-no-subscription" > olfe-pve.list
+    fi
+    cd /
+fi
+[ "$clean" -lt 2 ] || systemctl disable --now pve-ha-lrm pve-ha-crm
 IF=/etc/network/interfaces
 old=$(awk '$1=="bridge-ports"{print $2; exit}' "$IF")
 [ -n "$old" ] || exit 0

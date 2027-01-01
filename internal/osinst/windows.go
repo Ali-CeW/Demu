@@ -35,6 +35,7 @@ type Edition struct {
 	Name    string `json:"name"`
 	Size    int64  `json:"size"`
 	Build   int    `json:"build"`
+	Update  int    `json:"update"`
 	Arch    int    `json:"arch"`
 	Server  bool   `json:"server"`
 	Core    bool   `json:"core"`
@@ -56,6 +57,13 @@ func secret(p, field string) string {
 		b = binary.LittleEndian.AppendUint16(b, x)
 	}
 	return base64.StdEncoding.EncodeToString(b)
+}
+
+const firstLogon = `<FirstLogonCommands><SynchronousCommand wcm:action="add"><Order>1</Order><CommandLine>powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Windows\Setup\Scripts\olfe-first.ps1</CommandLine></SynchronousCommand></FirstLogonCommands>`
+
+func remoteDesktop(comp func(name, body string) string) string {
+	return comp("Microsoft-Windows-TerminalServices-LocalSessionManager", "<fDenyTSConnections>false</fDenyTSConnections>") +
+		comp("Networking-MPSSVC-Svc", `<FirewallGroups><FirewallGroup wcm:action="add" wcm:keyValue="RemoteDesktop"><Active>true</Active><Group>@FirewallAPI.dll,-28752</Group><Profile>all</Profile></FirewallGroup></FirewallGroups>`)
 }
 
 func (o *Options) unattend(e *Edition) string {
@@ -81,8 +89,7 @@ func (o *Options) unattend(e *Edition) string {
 	// with an OEM product key.
 	remote := ""
 	if o.RDP {
-		remote = comp("Microsoft-Windows-TerminalServices-LocalSessionManager", "<fDenyTSConnections>false</fDenyTSConnections>") +
-			comp("Networking-MPSSVC-Svc", `<FirewallGroups><FirewallGroup wcm:action="add" wcm:keyValue="RemoteDesktop"><Active>true</Active><Group>@FirewallAPI.dll,-28752</Group><Profile>all</Profile></FirewallGroup></FirewallGroups>`)
+		remote = remoteDesktop(comp)
 	}
 	return `<?xml version="1.0" encoding="utf-8"?>
 <unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
@@ -92,7 +99,7 @@ func (o *Options) unattend(e *Edition) string {
 <settings pass="oobeSystem">` +
 		comp("Microsoft-Windows-International-Core", "<InputLocale>"+o.kb().Input()+"</InputLocale><SystemLocale>"+o.loc().System()+"</SystemLocale><UILanguage>"+esc(e.Lang)+"</UILanguage><UserLocale>"+o.loc().Windows+"</UserLocale>") +
 		comp("Microsoft-Windows-Shell-Setup", "<OOBE><HideEULAPage>true</HideEULAPage><HideLocalAccountScreen>true</HideLocalAccountScreen><HideOnlineAccountScreens>true</HideOnlineAccountScreens><HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE><ProtectYourPC>3</ProtectYourPC></OOBE><UserAccounts>"+acc+"</UserAccounts>"+tz+
-			`<FirstLogonCommands><SynchronousCommand wcm:action="add"><Order>1</Order><CommandLine>powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Windows\Setup\Scripts\olfe-first.ps1</CommandLine></SynchronousCommand></FirstLogonCommands>`) + `
+			firstLogon) + `
 </settings>
 </unattend>
 `
@@ -155,7 +162,7 @@ func runScript(ctx context.Context, workDir string, cfg map[string]any, attach f
 	}
 	err = cmd.Wait()
 	if ctx.Err() != nil {
-		release(cfg["iso"].(string))
+		release(cfg["iso"].(string), filepath.Join(dir, "mount"))
 		return ctx.Err()
 	}
 	if fail != "" {
@@ -167,11 +174,11 @@ func runScript(ctx context.Context, workDir string, cfg map[string]any, attach f
 	return nil
 }
 
-// release detaches the ISO and registry hives left behind by a script that was killed.
-func release(iso string) {
+// release detaches the ISO, the opened image and the registry hives left behind by a script that was killed.
+func release(iso, mount string) {
 	c := exec.Command(filepath.Join(os.Getenv("SystemRoot"), `System32\WindowsPowerShell\v1.0\powershell.exe`), "-NoProfile", "-NonInteractive", "-Command",
-		"'SW','SY','DU' | ForEach-Object { reg.exe unload HKLM\\OLFE_$_ 2>$null }; Dismount-DiskImage -ImagePath $env:OLFE_ISO -ErrorAction SilentlyContinue | Out-Null")
-	c.Env = append(os.Environ(), "OLFE_ISO="+iso)
+		"'SW','SY','DU' | ForEach-Object { reg.exe unload HKLM\\OLFE_$_ 2>$null }; if (Test-Path $env:OLFE_MOUNT) { dism.exe /English /Unmount-Image /MountDir:$env:OLFE_MOUNT /Discard }; Dismount-DiskImage -ImagePath $env:OLFE_ISO -ErrorAction SilentlyContinue | Out-Null")
+	c.Env = append(os.Environ(), "OLFE_ISO="+iso, "OLFE_MOUNT="+mount)
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: windows.CREATE_NO_WINDOW}
 	_ = c.Run()
 }
@@ -203,7 +210,7 @@ func Editions(ctx context.Context, iso, workDir string) ([]Edition, error) {
 // InstallWindows applies the image to the disk and writes the first start settings.
 func InstallWindows(ctx context.Context, iso, workDir string, disk int, size int64, o *Options, e *Edition, attach func(*os.Process), phase func(string), percent func(float64), info, warn func(string)) error {
 	return runScript(ctx, workDir, map[string]any{"mode": "install", "iso": iso, "disk": disk, "size": size, "edition": e.Index, "bios": o.BIOS,
-		"debloat": o.Debloat, "timezone": region.WindowsZone(o.Timezone), "unattend": o.unattend(e), "first": o.first()}, attach, func(k byte, t string) {
+		"level": o.Clean, "timezone": region.WindowsZone(o.Timezone), "unattend": o.unattend(e), "first": o.first()}, attach, func(k byte, t string) {
 		switch k {
 		case 'A':
 			phase(t)

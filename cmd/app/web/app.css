@@ -200,3 +200,16 @@ legend { font-weight:600; margin-bottom:10px; }
 .job > .warn { margin-top:12px; } .job > details { margin-top:10px; }
 /* messages of the program start in lower case, as errors do in Go */
 .note > div::first-letter, .err::first-letter, .toast span::first-letter { text-transform:uppercase; } .toast span, .df .err { display:block; }
+.pick.all{max-height:none}
+
+/* explanations */
+#pop { z-index:1; } .how div { padding:12px 0; } .how div + div { border-top:1px solid var(--line); } .how dt { font-weight:600; } .how dd { max-width:70ch; color:var(--soft); }
+.link.more { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; } .link.more .ic { width:16px; height:16px; } .pick .link.more { margin-inline-start:auto; flex:none; }
+.hint.level { margin-top:6px; } .lead { font-size:15px; max-width:70ch; }
+.gone h3 { font-size:14px; } .gone h3 span { color:var(--soft); font-weight:400; margin-inline-start:4px; } .gone ul { list-style:none; margin-top:8px; display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:4px 18px; }
+.gone li { display:flex; gap:8px; align-items:flex-start; overflow-wrap:anywhere; min-width:0; } .gone li span { min-width:0; } .gone li .ic { width:15px; height:15px; margin-top:3px; flex:none; color:var(--crit); } .gone.stays { padding-top:16px; border-top:1px solid var(--line); } .gone.stays .ic { color:var(--good); }
+.gone li.new { font-weight:600; } .hint.legend { font-weight:400; }
+.state { display:flex; align-items:center; gap:7px; color:var(--soft); white-space:nowrap; } .state.good { color:var(--c); } .state.crit { color:var(--c); } .state .dot { background:currentColor; }
+.rows li.fresh { background:var(--act-soft); } .list footer .link { margin-top:6px; }
+.gone li.set .ic { color:var(--soft); }
+.design aside .top { display:flex; align-items:center; justify-content:space-between; } .design aside .top h3 { padding-bottom:0; }

@@ -15,6 +15,7 @@ import (
 
 	"olfe.tr/disksentinel-pro/internal/ops"
 	"olfe.tr/disksentinel-pro/internal/osinst"
+	"olfe.tr/disksentinel-pro/internal/usb"
 )
 
 func reply(w http.ResponseWriter, v any, err error) {
@@ -116,6 +117,8 @@ func (a *app) handler() http.Handler {
 
 	// Disk operations
 	m.HandleFunc("GET /ops/drives", func(w http.ResponseWriter, _ *http.Request) { reply(w, drives(), nil) })
+	m.HandleFunc("GET /ops/usb", func(w http.ResponseWriter, _ *http.Request) { l, err := usb.List(); reply(w, l, err) })
+	m.HandleFunc("GET /ops/clean", func(w http.ResponseWriter, _ *http.Request) { reply(w, osinst.CleanList(), nil) })
 	m.HandleFunc("GET /ops/choices", func(w http.ResponseWriter, _ *http.Request) { reply(w, osinst.Choices(), nil) })
 	m.HandleFunc("GET /ops/plan", func(w http.ResponseWriter, r *http.Request) {
 		p, err := a.mgr.Plan(r.URL.Query().Get("key"))
@@ -158,6 +161,20 @@ func (a *app) handler() http.Handler {
 			}
 		}
 		reply(w, nil, errors.New("the ISO file was not found"))
+	})
+	m.HandleFunc("POST /ops/iso/build", func(w http.ResponseWriter, r *http.Request) {
+		var q osinst.ISOOptions
+		err := read(r, 1<<14, &q)
+		if err == nil {
+			err = errors.New("the ISO file was not found")
+			for _, im := range a.lib.list(a.exeDir) {
+				if im.Path == q.ISO && im.Kind == "windows" {
+					q.Dir = a.lib.folder()
+					err = a.mgr.BuildISO(q)
+				}
+			}
+		}
+		reply(w, ok, err)
 	})
 	byID := func(f func(string) error) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {

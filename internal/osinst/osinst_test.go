@@ -374,3 +374,99 @@ func TestRemoteAccess(t *testing.T) {
 		}
 	}
 }
+
+func TestISOFiles(t *testing.T) {
+	e := &Edition{Name: "Windows 10 Pro", Build: 19041, Update: 3803, Lang: "tr-TR", Edition: "Professional"}
+	o := &ISOOptions{Dir: `D:\x`, Levels: []Level{LevelMax, LevelLight, LevelMax}, Names: map[Level]string{LevelLight: "Basit", LevelMax: "../x"}, RDP: true}
+	f, err := o.Files(e)
+	if err != nil || len(f) != 2 || f[0].Path != `D:\x\Windows_10_Pro_22H2_TR_1-Basit.iso` || f[1].Path != `D:\x\Windows_10_Pro_22H2_TR_4-Max.iso` {
+		t.Errorf("%+v %v", f, err)
+	}
+	if len(f[0].Label) > 32 || f[0].Label != "W_10_PRO_22H2_TR_BASIT" {
+		t.Error(f[0].Label)
+	}
+	a := o.answer(e)
+	if err := xml.Unmarshal([]byte(a), new(struct{})); err != nil {
+		t.Error(err)
+	}
+	// The ISO must never choose or erase a disk by itself.
+	for _, bad := range []string{"DiskConfiguration", "WillWipeDisk", "InstallTo", "Password", "AutoLogon", "LabConfig"} {
+		if strings.Contains(a, bad) {
+			t.Error("the answer file contains", bad)
+		}
+	}
+	if !strings.Contains(a, "fDenyTSConnections") {
+		t.Error("Remote Desktop is missing")
+	}
+	e.Build, o.RDP = 26100, false
+	if a = o.answer(e); !strings.Contains(a, "BypassTPMCheck") || strings.Contains(a, "fDenyTSConnections") {
+		t.Error(a)
+	}
+	if _, err := (&ISOOptions{}).Files(e); err == nil {
+		t.Error("accepted without a level")
+	}
+}
+
+// Nothing that the installation needs may end up in the lists, and the Windows
+// script must know what the window promises.
+func TestCleanList(t *testing.T) {
+	for kind, c := range CleanList() {
+		if len(c.Levels) == 0 || len(c.Stays) == 0 {
+			t.Error(kind, "is empty")
+		}
+		seen := map[string]bool{}
+		for i, l := range c.Levels {
+			if l.Level != Level(i+1) {
+				t.Error(kind, "levels are not in order")
+			}
+			for _, g := range l.Groups {
+				for _, x := range g.Items {
+					if seen[g.Title+x] {
+						t.Error(kind, "has twice:", x)
+					}
+					seen[g.Title+x] = true
+					if g.Title == gPackages && !regexp.MustCompile(`^[A-Za-z0-9._+-]+$`).MatchString(x) {
+						t.Error("not a package name:", x)
+					}
+					if g.Title == gServices && (kind == "windows" || kind == "server") && !strings.Contains(winScript, "'"+x+"'") {
+						t.Error("the script does not turn off", x)
+					}
+				}
+			}
+		}
+	}
+	for _, c := range []*CleanInfo{&cleanDebian, &cleanUbuntu, &cleanRHEL} {
+		for _, p := range strings.Fields(c.packages(LevelMax)) {
+			for _, need := range []string{"openssh", "sudo", "linux-image", "grub", "network-manager", "netplan", "systemd", "initramfs", "dracut", "kernel"} {
+				if strings.HasPrefix(p, need) || p == "NetworkManager" || p == "cloud-init" {
+					t.Error("must stay:", p)
+				}
+			}
+		}
+	}
+}
+
+func TestCleanLinux(t *testing.T) {
+	for l := LevelNone; l <= LevelMax; l++ {
+		o := &Options{Hostname: "h", User: "u1", Password: "Abcd-1234", SSH: true, Clean: l}
+		if err := o.Validate("debian"); err != nil {
+			t.Fatal(err)
+		}
+		d, err := o.debian()
+		if err != nil {
+			t.Fatal(err)
+		}
+		k, _ := o.rhel()
+		u, _ := o.ubuntu()
+		m := regexp.MustCompile(`echo (\S+) \| base64 -d > /target`).FindStringSubmatch(u)
+		ub, _ := base64.StdEncoding.DecodeString(m[1])
+		for name, s := range map[string]string{"debian": string(d[1].Data), "rhel": string(k[0].Data), "ubuntu": string(ub)} {
+			if strings.Contains(s, "olfe_clean") != (l > LevelNone) || strings.Contains(s, "%!") {
+				t.Error(name, l)
+			}
+			if strings.Contains(s, "man-db") != (l == LevelMax) {
+				t.Error(name, l, "man-db")
+			}
+		}
+	}
+}
