@@ -1,0 +1,28 @@
+name: Test report
+description: Tell us that a system or a label printer works, or does not
+labels: [test report]
+body:
+  - type: input
+    id: what
+    attributes:
+      label: System or printer
+      placeholder: Rocky Linux 10.1 minimal, or NIIMBOT B1 over Bluetooth
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options: [Works, Works with problems, Does not work]
+    validations:
+      required: true
+  - type: dropdown
+    id: boot
+    attributes:
+      label: Started with
+      options: [UEFI, UEFI with Secure Boot, BIOS, Does not apply]
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Computer, keyboard, language, time zone, and what did not work.

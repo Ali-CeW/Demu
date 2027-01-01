@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: 1.27.x
+
+      # Downloads QEMU, checks its SHA-512 and packs it.
+      - name: Build
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ($env:TAG -notmatch '^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "the tag $env:TAG is not a version such as v3.1.0" }
+          ./scripts/build.ps1 -Version $env:TAG.Substring(1)
+
+      - run: go vet ./...
+      - run: go test ./...
+
+      - name: Create a draft release
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = 'dist/DiskSentinel-GUI.exe', 'dist/SHA256SUMS', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/licenses/GPL-2.0.txt', 'docs/licenses/LGPL-2.1.txt'
+          $options = @('--draft', '--verify-tag', '--generate-notes', '--title', $env:TAG)
+          if ($env:TAG.Contains('-')) { $options += '--prerelease' }
+          gh release create $env:TAG @files @options
+          if ($LASTEXITCODE -ne 0) { throw 'cannot create the release' }

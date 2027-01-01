@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: 1.27.x
+
+      - name: Check the format
+        shell: pwsh
+        run: |
+          $bad = gofmt -l cmd internal tools
+          if ($bad) { $bad; throw 'run gofmt on these files' }
+
+      - name: Check the PowerShell scripts
+        shell: powershell
+        run: |
+          $failed = $false
+          Get-ChildItem internal, scripts -Recurse -Filter *.ps1 | ForEach-Object {
+              $errors = $null
+              $null = [Management.Automation.Language.Parser]::ParseInput([IO.File]::ReadAllText($_.FullName), [ref]$null, [ref]$errors)
+              if ($errors) { $_.FullName; $errors; $failed = $true }
+          }
+          if ($failed) { throw 'a script has syntax errors' }
+
+      # QEMU is only needed at run time, so the checks use an empty package.
+      - name: Build
+        shell: pwsh
+        run: ./scripts/build.ps1 -PlaceholderQemu
+
+      - run: go vet ./...
+      - run: go test ./...

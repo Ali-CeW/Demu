@@ -1,0 +1,22 @@
+# Made by scripts/build.ps1
+/dist/
+/cmd/app/assets/qemu.zip
+/cmd/app/*.syso
+/cmd/app/web/licences.txt
+
+# Never commit these
+*.iso
+*.raw
+*.vhd
+*.vhdx
+*.qcow2
+*.exe
+*.dll
+*.log
+/iso/
+
+# Editors
+.idea/
+.vscode/
+*.swp
+Thumbs.db

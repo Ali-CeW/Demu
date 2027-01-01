@@ -1,0 +1,36 @@
+name: Problem
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please remove serial numbers, names, addresses and passwords from texts and pictures. Do not report security problems here, see SECURITY.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead? Copy the exact message.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Program and Windows version
+      placeholder: 3.0.0, Windows 11 25H2
+    validations:
+      required: true
+  - type: input
+    id: disk
+    attributes:
+      label: Disk and connection
+      placeholder: Samsung 870 EVO 1 TB in a USB dock with JMicron chip
+  - type: input
+    id: system
+    attributes:
+      label: ISO file, if you installed a system
+      placeholder: debian-13.7.0-amd64-netinst.iso
+  - type: textarea
+    id: log
+    attributes:
+      label: Detailed log
+      render: text

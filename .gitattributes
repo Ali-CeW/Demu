@@ -1,0 +1,4 @@
+# The scripts for Linux are part of the Go files, so every checkout needs LF.
+* text=auto eol=lf
+*.png binary
+*.ico binary
