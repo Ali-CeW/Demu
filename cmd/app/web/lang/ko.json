@@ -608,6 +608,7 @@
  "Vendor": "공급업체",
  "Vendor specific": "공급업체 고유",
  "Virtualization": "가상화",
+ "Waiting its turn": "차례 대기 중",
  "Warnings": "경고",
  "Wear leveling count": "웨어 레벨링 횟수",
  "WebView2 is missing on this computer, so the program was opened in your browser.": "이 컴퓨터에 WebView2가 없어 프로그램을 브라우저에서 열었습니다.",

@@ -608,6 +608,7 @@
  "Vendor": "Виробник",
  "Vendor specific": "Залежить від виробника",
  "Virtualization": "Віртуалізація",
+ "Waiting its turn": "Очікує своєї черги",
  "Warnings": "Попередження",
  "Wear leveling count": "Лічильник вирівнювання зносу",
  "WebView2 is missing on this computer, so the program was opened in your browser.": "На цьому комп’ютері немає WebView2, тому програму відкрито в браузері.",

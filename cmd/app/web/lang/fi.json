@@ -608,6 +608,7 @@
  "Vendor": "Valmistaja",
  "Vendor specific": "Valmistajakohtainen",
  "Virtualization": "Virtualisointi",
+ "Waiting its turn": "Odottaa vuoroaan",
  "Warnings": "Varoitukset",
  "Wear leveling count": "Kulumisen tasauksen laskuri",
  "WebView2 is missing on this computer, so the program was opened in your browser.": "WebView2 puuttuu tästä tietokoneesta, joten ohjelma avattiin selaimessa.",

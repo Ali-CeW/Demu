@@ -37,8 +37,10 @@ var client = &http.Client{Transport: &http.Transport{
 func http1() *http.Protocols { p := new(http.Protocols); p.SetHTTP1(true); return p }
 
 // File downloads url to dst. If sum is not empty, it must match the SHA-256. The
-// file only gets the name dst when it is complete and verified.
-func File(ctx context.Context, url, dst, sum string, progress func(done, total int64)) error {
+// file only gets the name dst when it is complete and verified. The check runs
+// along with the download, while Windows still has the data in memory: reading
+// a large file again from a slow disk takes longer than downloading it.
+func File(ctx context.Context, url, dst, sum string, progress func(done, checked, total int64)) error {
 	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 		return err
 	}
@@ -68,9 +70,24 @@ func File(ctx context.Context, url, dst, sum string, progress func(done, total i
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	var next, done atomic.Int64
+	var next, done, checked atomic.Int64
 	errs := make(chan error, parts)
 	var wg sync.WaitGroup
+	ready := make([]chan struct{}, (size+seg-1)/seg) // closed when a segment is on the disk
+	for i := range ready {
+		ready[i] = make(chan struct{})
+	}
+	type result struct {
+		sum string
+		err error
+	}
+	hashed := make(chan result, 1)
+	if sum != "" {
+		go func() {
+			s, err := follow(ctx, f, ready, seg, size, func(n int64) { c := checked.Add(n); progress(done.Load(), c, size) })
+			hashed <- result{s, err}
+		}()
+	}
 	for range parts {
 		wg.Go(func() {
 			for {
@@ -78,15 +95,20 @@ func File(ctx context.Context, url, dst, sum string, progress func(done, total i
 				if from >= size {
 					return
 				}
-				if err := piece(ctx, url, f, from, min(from+seg, size), size, ranges, func(n int64) { progress(done.Add(n), size) }); err != nil {
+				if err := piece(ctx, url, f, from, min(from+seg, size), size, ranges, func(n int64) { c := checked.Load(); progress(done.Add(n), c, size) }); err != nil {
 					errs <- err
 					cancel()
 					return
 				}
+				close(ready[from/seg])
 			}
 		})
 	}
 	wg.Wait()
+	var check result
+	if sum != "" {
+		check = <-hashed // the file must not be closed before the check has ended
+	}
 	select {
 	case err := <-errs:
 		return err
@@ -96,16 +118,16 @@ func File(ctx context.Context, url, dst, sum string, progress func(done, total i
 		return err
 	}
 	if sum != "" {
-		if _, err := f.Seek(0, io.SeekStart); err != nil {
-			return err
+		if check.err != nil {
+			return fmt.Errorf("cannot read the downloaded file: %w", check.err)
 		}
-		h := sha256.New()
-		if _, err := io.CopyBuffer(h, f, make([]byte, 4<<20)); err != nil {
-			return err
-		}
-		if !strings.EqualFold(hex.EncodeToString(h.Sum(nil)), sum) {
+		if !strings.EqualFold(check.sum, sum) {
 			return errors.New("the downloaded file is damaged (wrong SHA-256), download it again")
 		}
+	}
+	// Errors of writes that Windows still holds back show up here.
+	if err := f.Sync(); err != nil {
+		return fmt.Errorf("cannot write to the drive: %w", err)
 	}
 	if err := f.Close(); err != nil {
 		return err
@@ -115,6 +137,31 @@ func File(ctx context.Context, url, dst, sum string, progress func(done, total i
 	}
 	ok = true
 	return nil
+}
+
+// follow calculates the SHA-256 in the order of the file, as far as it is there.
+func follow(ctx context.Context, f io.ReaderAt, ready []chan struct{}, seg, size int64, add func(int64)) (string, error) {
+	h, buf := sha256.New(), make([]byte, 4<<20)
+	for i, c := range ready {
+		select {
+		case <-ctx.Done():
+			return "", ctx.Err()
+		case <-c:
+		}
+		for at, end := int64(i)*seg, min(int64(i+1)*seg, size); at < end; {
+			if err := ctx.Err(); err != nil {
+				return "", err
+			}
+			n, err := f.ReadAt(buf[:min(int64(len(buf)), end-at)], at)
+			if n == 0 && err != nil {
+				return "", err
+			}
+			_, _ = h.Write(buf[:n])
+			at += int64(n)
+			add(int64(n))
+		}
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
 func probe(ctx context.Context, url string) (int64, bool, error) {

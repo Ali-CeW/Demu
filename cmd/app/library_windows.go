@@ -31,18 +31,21 @@ type library struct {
 	known map[string]*osinst.Image // path and date -> what the file is
 	dl    map[string]*download
 	cat   []osinst.Remote
+	turn  chan struct{} // held by the download that is running
 }
 
 type download struct {
 	Done    int64  `json:"done"`
+	Checked int64  `json:"checked"`
 	Total   int64  `json:"total"`
+	Waiting bool   `json:"waiting"`
 	Running bool   `json:"running"`
 	Error   string `json:"error"`
 	cancel  context.CancelFunc
 }
 
 func newLibrary(path, def string) *library {
-	l := &library{path: path, def: def, known: map[string]*osinst.Image{}, dl: map[string]*download{}}
+	l := &library{path: path, def: def, known: map[string]*osinst.Image{}, dl: map[string]*download{}, turn: make(chan struct{}, 1)}
 	if b, err := os.ReadFile(l.path); err == nil {
 		_ = json.Unmarshal(b, &l.set)
 	}
@@ -180,13 +183,19 @@ func (l *library) start(id string) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
+	need := uint64(r.Size) + 1<<30
+	for _, d := range l.dl {
+		if d.Running {
+			need += uint64(d.Total - d.Done) // not on the disk yet
+		}
+	}
 	var free uint64
 	p, _ := windows.UTF16PtrFromString(dir)
-	if windows.GetDiskFreeSpaceEx(p, &free, nil, nil) == nil && free < uint64(r.Size)+(1<<30) {
+	if windows.GetDiskFreeSpaceEx(p, &free, nil, nil) == nil && free < need {
 		return fmt.Errorf("there is not enough free space in %s, choose another folder", dir)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	d := &download{Running: true, Total: r.Size, cancel: cancel}
+	d := &download{Running: true, Waiting: true, Total: r.Size, cancel: cancel}
 	l.dl[id] = d
 	url, sum, dst := r.URL(), r.SHA256, filepath.Join(dir, r.File)
 	// Some files on the mirror have no version in their name and would collide.
@@ -194,7 +203,22 @@ func (l *library) start(id string) error {
 		dst = filepath.Join(dir, strings.ReplaceAll(r.Name, " ", "_")+"_EVAL.iso")
 	}
 	go func() {
-		err := fetch.File(ctx, url, dst, sum, func(a, b int64) { l.mu.Lock(); d.Done, d.Total = a, b; l.mu.Unlock() })
+		// One file at a time: several at once make a hard disk jump back and
+		// forth, and all of them together take much longer.
+		err := context.Canceled
+		select {
+		case <-ctx.Done():
+		case l.turn <- struct{}{}:
+			l.mu.Lock()
+			d.Waiting = false
+			l.mu.Unlock()
+			err = fetch.File(ctx, url, dst, sum, func(done, checked, total int64) {
+				l.mu.Lock()
+				d.Done, d.Checked, d.Total = max(d.Done, done), max(d.Checked, checked), total
+				l.mu.Unlock()
+			})
+			<-l.turn
+		}
 		cancel()
 		l.mu.Lock()
 		defer l.mu.Unlock()

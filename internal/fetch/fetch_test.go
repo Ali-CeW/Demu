@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -41,16 +42,27 @@ func TestFile(t *testing.T) {
 	for _, m := range []string{"range", "plain"} {
 		mode = m
 		dst := filepath.Join(t.TempDir(), "a", "x.iso")
-		if err := File(context.Background(), s.URL, dst, sum, func(int64, int64) {}); err != nil {
+		mu, most := sync.Mutex{}, int64(0)
+		if err := File(context.Background(), s.URL, dst, sum, func(d, c, n int64) {
+			mu.Lock()
+			defer mu.Unlock()
+			if c > d || n != int64(len(data)) {
+				t.Errorf("%s: %d checked of %d downloaded, total %d", m, c, d, n)
+			}
+			most = max(most, c)
+		}); err != nil {
 			t.Fatal(m, err)
 		}
 		if b, _ := os.ReadFile(dst); !bytes.Equal(b, data) {
 			t.Fatal(m, "content differs")
 		}
+		if most != int64(len(data)) {
+			t.Fatal(m, "checked only", most)
+		}
 	}
 	mode = "range"
 	dst := filepath.Join(t.TempDir(), "x.iso")
-	if err := File(context.Background(), s.URL, dst, "00", func(int64, int64) {}); err == nil {
+	if err := File(context.Background(), s.URL, dst, "00", func(int64, int64, int64) {}); err == nil {
 		t.Fatal("accepted a damaged file")
 	}
 	if l, _ := os.ReadDir(filepath.Dir(dst)); len(l) != 0 {
