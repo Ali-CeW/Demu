@@ -184,6 +184,11 @@ func scanBLE(ctx context.Context) ([]printers.Device, error) {
 		s.service = s.service || old.service
 		found[addr] = s
 	})
+	if err == nil && len(found) == 0 {
+		// Some USB adapters stop receiving until they are restarted. There is
+		// nearly always some other device around that is heard.
+		err = ErrNoSignals
+	}
 	var out []printers.Device
 	for addr, s := range found {
 		m := modelFromName(s.name)
@@ -223,9 +228,10 @@ func openBLE(ctx context.Context, addr string) (io.ReadWriteCloser, error) {
 	}
 	// Windows only connects to devices it has heard of lately. A printer that
 	// is off, or connected to a phone, does not advertise.
-	heard := false
+	heard, signals := false, false
 	look, stop := context.WithTimeout(ctx, 8*time.Second)
 	err = watchBLE(look, func(a uint64, _ sighting) {
+		signals = true
 		if strings.EqualFold(addrText(a), addr) {
 			heard = true
 			stop()
@@ -237,6 +243,9 @@ func openBLE(ctx context.Context, addr string) (io.ReadWriteCloser, error) {
 	}
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
+	}
+	if !heard && !signals {
+		return nil, ErrNoSignals
 	}
 	if !heard {
 		return nil, ErrNotFound

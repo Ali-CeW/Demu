@@ -717,6 +717,7 @@
  "partition not found": "Partition nicht gefunden",
  "port {0} does not exist": "Port {0} ist nicht vorhanden",
  "port {0} is in use by another program": "Port {0} wird von einem anderen Programm verwendet",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "es kommen keine Bluetooth-Signale an. Wenn der Drucker eingeschaltet ist, schalten Sie Bluetooth in Windows aus und wieder ein oder verwenden Sie ein USB-Kabel",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "Drucker nicht gefunden, schalten Sie ihn ein und schließen Sie die NIIMBOT-App auf dem Telefon",
  "printers cannot be added by hand": "Drucker können nicht manuell hinzugefügt werden",
  "printing took longer than {0} minutes": "das Drucken dauerte länger als {0} Minuten",

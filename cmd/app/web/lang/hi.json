@@ -717,6 +717,7 @@
  "partition not found": "पार्टीशन नहीं मिला",
  "port {0} does not exist": "पोर्ट {0} मौजूद नहीं है",
  "port {0} is in use by another program": "पोर्ट {0} किसी दूसरे प्रोग्राम के इस्तेमाल में है",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "कोई Bluetooth सिग्नल नहीं मिल रहा है। अगर प्रिंटर चालू है, तो Windows में Bluetooth को बंद करके फिर से चालू करें या USB केबल का उपयोग करें",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "प्रिंटर नहीं मिला, उसे चालू करें और फ़ोन पर NIIMBOT ऐप बंद करें",
  "printers cannot be added by hand": "प्रिंटर खुद नहीं जोड़े जा सकते",
  "printing took longer than {0} minutes": "प्रिंट करने में {0} मिनट से ज़्यादा लग गए",

@@ -11,6 +11,7 @@ var (
 	ErrNoAdapter      = errors.New("this computer has no Bluetooth adapter")
 	ErrNoLowEnergy    = errors.New("the Bluetooth adapter does not support Low Energy")
 	ErrNotFound       = errors.New("printer not found, switch it on and close the NIIMBOT app on the phone")
+	ErrNoSignals      = errors.New("no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable")
 	ErrNoAnswer       = errors.New("the printer does not answer, close the NIIMBOT app on the phone and try again")
 	ErrLost           = errors.New("the connection to the printer was lost")
 	ErrNotPrinter     = errors.New("this device is not a NIIMBOT printer")

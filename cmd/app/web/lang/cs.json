@@ -717,6 +717,7 @@
  "partition not found": "oddíl nenalezen",
  "port {0} does not exist": "port {0} neexistuje",
  "port {0} is in use by another program": "port {0} používá jiný program",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "nepřicházejí žádné signály Bluetooth. Pokud je tiskárna zapnutá, vypněte a znovu zapněte Bluetooth ve Windows nebo použijte kabel USB",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "tiskárna nenalezena, zapněte ji a zavřete aplikaci NIIMBOT v telefonu",
  "printers cannot be added by hand": "tiskárny nelze přidávat ručně",
  "printing took longer than {0} minutes": "tisk trval déle než {0} minut",

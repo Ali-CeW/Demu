@@ -717,6 +717,7 @@
  "partition not found": "未找到分区",
  "port {0} does not exist": "端口 {0} 不存在",
  "port {0} is in use by another program": "端口 {0} 正被另一个程序占用",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "没有收到任何蓝牙信号。如果打印机已开机，请在 Windows 中关闭蓝牙后重新打开，或使用 USB 数据线",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "未找到打印机，请打开打印机电源并关闭手机上的 NIIMBOT 应用",
  "printers cannot be added by hand": "无法手动添加打印机",
  "printing took longer than {0} minutes": "打印耗时超过 {0} 分钟",

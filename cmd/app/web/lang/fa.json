@@ -717,6 +717,7 @@
  "partition not found": "پارتیشن پیدا نشد",
  "port {0} does not exist": "درگاه {0} وجود ندارد",
  "port {0} is in use by another program": "برنامه دیگری از درگاه {0} استفاده می‌کند",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "هیچ سیگنال Bluetooth دریافت نمی‌شود. اگر چاپگر روشن است، Bluetooth را در Windows خاموش و دوباره روشن کنید یا از کابل USB استفاده کنید",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "چاپگر پیدا نشد، آن را روشن کنید و برنامه NIIMBOT را در تلفن ببندید",
  "printers cannot be added by hand": "چاپگرها را نمی‌توان دستی اضافه کرد",
  "printing took longer than {0} minutes": "چاپ بیش از {0} دقیقه طول کشید",

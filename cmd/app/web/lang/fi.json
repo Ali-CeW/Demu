@@ -717,6 +717,7 @@
  "partition not found": "osiota ei löytynyt",
  "port {0} does not exist": "porttia {0} ei ole olemassa",
  "port {0} is in use by another program": "portti {0} on toisen ohjelman käytössä",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "Bluetooth-signaaleja ei saada lainkaan. Jos tulostin on päällä, poista Bluetooth käytöstä Windowsissa ja ota se uudelleen käyttöön tai käytä USB-kaapelia",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "tulostinta ei löytynyt, kytke siihen virta ja sulje puhelimen NIIMBOT-sovellus",
  "printers cannot be added by hand": "tulostimia ei voi lisätä käsin",
  "printing took longer than {0} minutes": "tulostus kesti yli {0} minuuttia",

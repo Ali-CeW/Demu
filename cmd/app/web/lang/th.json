@@ -717,6 +717,7 @@
  "partition not found": "ไม่พบพาร์ติชัน",
  "port {0} does not exist": "ไม่มีพอร์ต {0}",
  "port {0} is in use by another program": "พอร์ต {0} ถูกใช้โดยโปรแกรมอื่น",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "ไม่ได้รับสัญญาณ Bluetooth เลย หากเครื่องพิมพ์เปิดอยู่ ให้ปิดแล้วเปิด Bluetooth ใน Windows ใหม่ หรือใช้สาย USB",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "ไม่พบเครื่องพิมพ์ ให้เปิดเครื่องและปิดแอป NIIMBOT ในโทรศัพท์",
  "printers cannot be added by hand": "เพิ่มเครื่องพิมพ์เองไม่ได้",
  "printing took longer than {0} minutes": "การพิมพ์ใช้เวลานานกว่า {0} นาที",

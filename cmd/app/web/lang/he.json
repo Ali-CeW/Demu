@@ -717,6 +717,7 @@
  "partition not found": "המחיצה לא נמצאה",
  "port {0} does not exist": "יציאה {0} לא קיימת",
  "port {0} is in use by another program": "יציאה {0} בשימוש של תוכנה אחרת",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "לא מתקבלים אותות Bluetooth. אם המדפסת דולקת, כבו את Bluetooth ב-Windows והפעילו אותו מחדש או השתמשו בכבל USB",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "המדפסת לא נמצאה, הדלק אותה וסגור את אפליקציית NIIMBOT בטלפון",
  "printers cannot be added by hand": "לא ניתן להוסיף מדפסות ידנית",
  "printing took longer than {0} minutes": "ההדפסה נמשכה יותר מ-{0} דקות",

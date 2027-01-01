@@ -717,6 +717,7 @@
  "partition not found": "a partíció nem található",
  "port {0} does not exist": "a(z) {0} port nem létezik",
  "port {0} is in use by another program": "a(z) {0} portot egy másik program használja",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "nem érkeznek Bluetooth-jelek. Ha a nyomtató be van kapcsolva, kapcsolja ki, majd újra be a Bluetooth funkciót a Windowsban, vagy használjon USB-kábelt",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "a nyomtató nem található, kapcsolja be, és zárja be a telefonon a NIIMBOT alkalmazást",
  "printers cannot be added by hand": "nyomtatók nem adhatók hozzá kézzel",
  "printing took longer than {0} minutes": "a nyomtatás {0} percnél tovább tartott",

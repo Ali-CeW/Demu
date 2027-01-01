@@ -717,6 +717,7 @@
  "partition not found": "partisi tidak ditemukan",
  "port {0} does not exist": "port {0} tidak ada",
  "port {0} is in use by another program": "port {0} sedang dipakai program lain",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "tidak ada sinyal Bluetooth yang diterima. Jika printer menyala, matikan lalu nyalakan lagi Bluetooth di Windows atau gunakan kabel USB",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "printer tidak ditemukan, nyalakan dan tutup aplikasi NIIMBOT di ponsel",
  "printers cannot be added by hand": "printer tidak bisa ditambahkan secara manual",
  "printing took longer than {0} minutes": "pencetakan memakan waktu lebih dari {0} menit",

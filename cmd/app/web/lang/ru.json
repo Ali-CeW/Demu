@@ -717,6 +717,7 @@
  "partition not found": "раздел не найден",
  "port {0} does not exist": "порт {0} не существует",
  "port {0} is in use by another program": "порт {0} занят другой программой",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "сигналы Bluetooth не поступают. Если принтер включён, выключите и снова включите Bluetooth в Windows или используйте USB-кабель",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "принтер не найден, включите его и закройте приложение NIIMBOT на телефоне",
  "printers cannot be added by hand": "принтеры нельзя добавить вручную",
  "printing took longer than {0} minutes": "печать длилась дольше {0} минут",

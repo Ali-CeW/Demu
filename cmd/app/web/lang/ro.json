@@ -717,6 +717,7 @@
  "partition not found": "partiția nu a fost găsită",
  "port {0} does not exist": "portul {0} nu există",
  "port {0} is in use by another program": "portul {0} este folosit de alt program",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "nu se recepționează niciun semnal Bluetooth. Dacă imprimanta este pornită, dezactivați și reactivați Bluetooth în Windows sau folosiți un cablu USB",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "imprimanta nu a fost găsită, porniți-o și închideți aplicația NIIMBOT de pe telefon",
  "printers cannot be added by hand": "imprimantele nu pot fi adăugate manual",
  "printing took longer than {0} minutes": "imprimarea a durat mai mult de {0} minute",

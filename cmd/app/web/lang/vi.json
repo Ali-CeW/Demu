@@ -717,6 +717,7 @@
  "partition not found": "không tìm thấy phân vùng",
  "port {0} does not exist": "cổng {0} không tồn tại",
  "port {0} is in use by another program": "cổng {0} đang được chương trình khác sử dụng",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "không nhận được tín hiệu Bluetooth nào. Nếu máy in đang bật, hãy tắt rồi bật lại Bluetooth trong Windows hoặc dùng cáp USB",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "không tìm thấy máy in, hãy bật máy và đóng ứng dụng NIIMBOT trên điện thoại",
  "printers cannot be added by hand": "không thể thêm máy in thủ công",
  "printing took longer than {0} minutes": "việc in kéo dài hơn {0} phút",

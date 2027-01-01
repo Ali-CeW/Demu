@@ -717,6 +717,7 @@
  "partition not found": "パーティションが見つかりません",
  "port {0} does not exist": "ポート {0} は存在しません",
  "port {0} is in use by another program": "ポート {0} は別のプログラムが使用中です",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "Bluetooth の信号をまったく受信していません。プリンターの電源が入っている場合は、Windows で Bluetooth をオフにしてからもう一度オンにするか、USB ケーブルを使用してください",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "プリンターが見つかりません。電源を入れ、スマートフォンの NIIMBOT アプリを閉じてください",
  "printers cannot be added by hand": "プリンターは手動で追加できません",
  "printing took longer than {0} minutes": "印刷が {0} 分を超えました",

@@ -717,6 +717,7 @@
  "partition not found": "لم يُعثر على القسم",
  "port {0} does not exist": "المنفذ {0} غير موجود",
  "port {0} is in use by another program": "المنفذ {0} مستخدم من برنامج آخر",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "لا تصل أي إشارات Bluetooth. إذا كانت الطابعة قيد التشغيل، فأوقف Bluetooth في Windows ثم شغّله من جديد أو استخدم كابل USB",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "لم يُعثر على الطابعة، شغّلها وأغلق تطبيق NIIMBOT على الهاتف",
  "printers cannot be added by hand": "لا يمكن إضافة الطابعات يدويًا",
  "printing took longer than {0} minutes": "استغرقت الطباعة أكثر من {0} من الدقائق",

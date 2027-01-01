@@ -717,6 +717,7 @@
  "partition not found": "το διαμέρισμα δεν βρέθηκε",
  "port {0} does not exist": "η θύρα {0} δεν υπάρχει",
  "port {0} is in use by another program": "η θύρα {0} χρησιμοποιείται από άλλο πρόγραμμα",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "δεν λαμβάνονται σήματα Bluetooth. Αν ο εκτυπωτής είναι ενεργοποιημένος, απενεργοποιήστε και ενεργοποιήστε ξανά το Bluetooth στα Windows ή χρησιμοποιήστε καλώδιο USB",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "ο εκτυπωτής δεν βρέθηκε, ανάψτε τον και κλείστε την εφαρμογή NIIMBOT στο τηλέφωνο",
  "printers cannot be added by hand": "δεν είναι δυνατή η χειροκίνητη προσθήκη εκτυπωτών",
  "printing took longer than {0} minutes": "η εκτύπωση διήρκεσε περισσότερο από {0} λεπτά",

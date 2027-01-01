@@ -717,6 +717,7 @@
  "partition not found": "bölüm bulunamadı",
  "port {0} does not exist": "{0} bağlantı noktası yok",
  "port {0} is in use by another program": "{0} bağlantı noktasını başka bir program kullanıyor",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "hiç Bluetooth sinyali gelmiyor. Yazıcı açıksa Windows’ta Bluetooth’u kapatıp yeniden açın ya da USB kablosu kullanın",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "yazıcı bulunamadı; yazıcıyı açın ve telefondaki NIIMBOT uygulamasını kapatın",
  "printers cannot be added by hand": "elle yazıcı eklenemiyor",
  "printing took longer than {0} minutes": "baskı {0} dakikadan uzun sürdü",

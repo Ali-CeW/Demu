@@ -717,6 +717,7 @@
  "partition not found": "partitie niet gevonden",
  "port {0} does not exist": "poort {0} bestaat niet",
  "port {0} is in use by another program": "poort {0} is in gebruik door een ander programma",
+ "no Bluetooth signals are arriving. If the printer is on, turn Bluetooth off and on again in Windows or use a USB cable": "er komen geen Bluetooth-signalen binnen. Als de printer aanstaat, zet Bluetooth in Windows dan uit en weer aan of gebruik een USB-kabel",
  "printer not found, switch it on and close the NIIMBOT app on the phone": "printer niet gevonden, zet hem aan en sluit de NIIMBOT-app op de telefoon",
  "printers cannot be added by hand": "printers kunnen niet handmatig worden toegevoegd",
  "printing took longer than {0} minutes": "afdrukken duurde langer dan {0} minuten",
