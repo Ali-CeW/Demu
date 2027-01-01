@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"syscall"
@@ -24,6 +25,7 @@ import (
 
 	"olfe.tr/disksentinel-pro/internal/osinst"
 	"olfe.tr/disksentinel-pro/internal/pve"
+	"olfe.tr/disksentinel-pro/internal/rate"
 	"olfe.tr/disksentinel-pro/internal/raw"
 )
 
@@ -79,6 +81,13 @@ type JobStatus struct {
 	Phase    string    `json:"phase"`
 	Percent  float64   `json:"percent"`
 	Detail   string    `json:"detail"`
+	Steps    []string  `json:"steps"`   // all phases of the job, in order
+	Step     int       `json:"step"`    // the running one
+	Speed    float64   `json:"speed"`   // bytes per second written to the disk
+	Written  int64     `json:"written"` // bytes written to the disk so far
+	Done     int64     `json:"done"`    // bytes of this phase, when it counts bytes
+	Total    int64     `json:"total"`
+	Left     int64     `json:"left"` // seconds until this phase ends, -1: unknown
 	Log      []string  `json:"log"`
 	State    string    `json:"state"` // running, done, failed, canceled
 	Message  string    `json:"message"`
@@ -92,8 +101,9 @@ type job struct {
 	cancel context.CancelFunc
 	number int
 	action string
-	rateT  time.Time
-	rateN  int64
+	since  time.Time // start of the phase
+	before int64     // Written at the start of the phase
+	meter  rate.Meter
 }
 
 func (j *job) set(f func(*JobStatus)) { j.mu.Lock(); f(&j.s); j.mu.Unlock() }
@@ -106,8 +116,11 @@ func (j *job) status() JobStatus {
 }
 func (j *job) phase(p string) {
 	j.mu.Lock()
-	j.s.Phase, j.s.Percent, j.s.Detail = p, -1, ""
-	j.rateT, j.rateN = time.Now(), 0
+	j.s.Phase, j.s.Percent, j.s.Detail, j.s.Done, j.s.Total, j.s.Left = p, -1, "", 0, 0, -1
+	j.since, j.before, j.meter = time.Now(), j.s.Written, rate.Meter{}
+	if i := slices.Index(j.s.Steps, p); i >= 0 {
+		j.s.Step = i
+	}
 	j.mu.Unlock()
 }
 func (j *job) bytes(done, total int64) {
@@ -116,20 +129,82 @@ func (j *job) bytes(done, total int64) {
 	if total > 0 {
 		j.s.Percent = float64(done) * 100 / float64(total)
 	}
-	if el := time.Since(j.rateT).Seconds(); el > 2 {
-		bps := float64(done) / el
-		left := time.Duration(float64(total-done)/bps) * time.Second
-		j.s.Detail = fmt.Sprintf("%.1f / %.1f GB · %.0f MB/s · %s left", float64(done)/1e9, float64(total)/1e9, bps/1e6, human(left))
+	j.s.Done, j.s.Total = done, total
+	j.s.Speed = j.meter.Add(time.Now(), done)
+	j.s.Left = rate.Left(total-done, j.s.Speed)
+}
+
+const (
+	stepPartition = "Partitioning the disk"
+	stepCopy      = "Copying the system to the disk"
+)
+
+// watch reads the write counter of the disk while the job runs. It works the
+// same way for every installer, also for those in the virtual machine.
+func (j *job) watch(ctx context.Context) {
+	var m rate.Meter
+	var last int64
+	start := int64(-1)
+	t := time.NewTicker(time.Second)
+	defer t.Stop()
+	for {
+		n, err := raw.Written(raw.Path(j.number))
+		if err == nil {
+			if start < 0 || n < last {
+				start = n - j.status().Written
+			}
+			last = n
+			speed := m.Add(time.Now(), n)
+			j.mu.Lock()
+			s := &j.s
+			s.Written = n - start
+			if s.Total == 0 {
+				s.Speed = speed
+				s.Left = -1
+				if el := time.Since(j.since); s.Percent >= 2 && el > 4*time.Second {
+					s.Left = int64(el.Seconds() * (100 - s.Percent) / s.Percent)
+				}
+			}
+			// The Linux installers do not say when they start copying.
+			copies := s.Phase == stepPartition && slices.Contains(s.Steps, stepCopy) && s.Written-j.before > 200e6
+			j.mu.Unlock()
+			if copies {
+				j.phase(stepCopy)
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
 	}
 }
-func human(d time.Duration) string {
-	if d < time.Minute {
-		return fmt.Sprintf("%d s", int(d.Seconds()))
+
+// steps lists the phases of a request, so that the window can show what is
+// done and what is still to come.
+func steps(r *Request) []string {
+	const prepare, del, check = "Preparing the installation system", "Deleting the partitions", "Checking the installation"
+	switch {
+	case r.Action == "format":
+		return []string{del, fmt.Sprintf("Formatting as %s", r.FS)}
+	case r.Action == "zero":
+		return []string{del, "Writing zeros to the whole disk", "Checking by reading"}
+	case r.Action == "pve":
+		return []string{prepare, "Preparing the Proxmox ISO", "Checking the disk again", del, "Installing Proxmox", check}
+	case r.Action == "os" && r.edition != nil:
+		l := []string{del, "Opening the Windows ISO", stepPartition, "Copying Windows to the disk"}
+		if r.OS.Debloat {
+			l = append(l, "Removing unneeded apps")
+		}
+		return append(l, "Writing settings", "Preparing startup")
+	case r.Action == "os":
+		l := []string{prepare, del, "Starting the installer", stepPartition, stepCopy}
+		if r.image.Kind == "debian" {
+			l = append(l, "Adding hardware drivers")
+		}
+		return append(l, "Adding UEFI boot", "Shutting down", check)
 	}
-	if d < time.Hour {
-		return fmt.Sprintf("%d min", int(d.Minutes()+0.5))
-	}
-	return fmt.Sprintf("%d h %d min", int(d.Hours()), int(d.Minutes())%60)
+	return nil // one step only
 }
 
 // Manager runs the jobs.
@@ -447,7 +522,8 @@ func (m *Manager) Start(r Request) error {
 	} else if r.image != nil {
 		title = fmt.Sprintf("%s installation", r.image.Name)
 	}
-	j.s = JobStatus{Key: r.Key, Title: title, State: "running", Phase: "Preparing", Percent: -1, Started: time.Now(), Log: []string{}}
+	j.s = JobStatus{Key: r.Key, Title: title, State: "running", Phase: "Preparing", Percent: -1, Left: -1, Started: time.Now(), Log: []string{}, Steps: steps(&r)}
+	j.since = time.Now()
 	m.mu.Lock()
 	if m.jobs == nil {
 		m.jobs = map[string]*job{}
@@ -461,6 +537,7 @@ func (m *Manager) Start(r Request) error {
 	m.mu.Unlock()
 	go func() {
 		defer cancel()
+		go j.watch(ctx)
 		msg, err := m.run(ctx, j, &r, p)
 		j.set(func(s *JobStatus) {
 			s.Finished = time.Now()

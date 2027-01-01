@@ -1,8 +1,10 @@
 package ops
 
 import (
+	"slices"
 	"testing"
-	"time"
+
+	"olfe.tr/disksentinel-pro/internal/osinst"
 )
 
 func TestConfirmWord(t *testing.T) {
@@ -13,11 +15,23 @@ func TestConfirmWord(t *testing.T) {
 	}
 }
 
-func TestHuman(t *testing.T) {
-	for d, want := range map[time.Duration]string{42 * time.Second: "42 s", 90 * time.Second: "2 min", 125 * time.Minute: "2 h 5 min"} {
-		if g := human(d); g != want {
-			t.Errorf("%v: got %q want %q", d, g, want)
-		}
+func TestSteps(t *testing.T) {
+	r := &Request{Action: "os", OS: &osinst.Options{}, image: &osinst.Image{Kind: "debian"}}
+	j := &job{}
+	j.s.Steps = steps(r)
+	j.phase(stepPartition)
+	j.bytes(50, 200)
+	if s := j.status(); s.Steps[s.Step] != stepPartition || s.Percent != 25 || s.Total != 200 {
+		t.Errorf("%+v", s)
+	}
+	at := j.status().Step
+	j.phase("something the list does not know")
+	if s := j.status(); s.Step != at || s.Percent != -1 || s.Total != 0 || s.Left != -1 {
+		t.Errorf("%+v", s)
+	}
+	r.edition = &osinst.Edition{}
+	if slices.Contains(steps(r), "Removing unneeded apps") {
+		t.Error("shows a step that is turned off")
 	}
 }
 

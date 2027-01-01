@@ -1,6 +1,6 @@
 // The disk list and everything about the selected disk.
 import { $, $$, html, raw, icon, api, toast, bar, note, update, open, close } from './ui.js';
-import { t, tb, K, num, pct, bytes, hours, temp, date, unit } from './i18n.js';
+import { t, tb, K, num, pct, bytes, hours, temp, date, unit, speed, span } from './i18n.js';
 import { S, disk, job, running, isEmpty, render } from './store.js';
 import { openAction } from './actions.js';
 import { openPrint } from './print.js';
@@ -135,9 +135,18 @@ function actions(p) {
   return html`<section class="sec">${h}<div class="tiles">${TILES.map(([a, i, x, y]) => html`<button class="tile" data-do="${a}" data-id="${a}">${icon(i)}<b>${t(x)}</b><span>${t(y)}</span></button>`)}</div></section>`;
 }
 
+// What the disk is doing right now, in numbers.
+const figures = j => html`<dl class="figures">${[
+  [t('Write speed'), speed(j.speed)],
+  [t('Written'), j.total ? `${bytes(j.done)} / ${bytes(j.total)}` : bytes(j.written)],
+  [t('Running for'), span((Date.now() - new Date(j.started)) / 1000)],
+  [t('This step ends in'), j.left >= 0 ? span(j.left) : '–'],
+].map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>`;
+const steps = j => j.steps?.length > 1 ? html`<ol class="steps">${j.steps.map((s, i) => html`<li class="${i < j.step ? 'past' : i === j.step ? 'here' : ''}" ${i === j.step ? raw('aria-current="step"') : ''}>${i < j.step ? icon('check') : html`<i></i>`}<span>${tb(s)}</span></li>`)}</ol>` : '';
+
 function jobCard(j) {
   const log = j.log?.length ? html`<details id="d-log"><summary>${t('Detailed log')}</summary><div class="log" data-keep="log">${j.log.join('\n')}</div></details>` : '';
-  if (j.state === 'running') return html`<section class="card pad job" role="status"><h2>${tb(j.title)}</h2><div class="now"><span>${tb(j.phase)}</span><b>${j.percent >= 0 ? pct(Math.floor(j.percent)) : ''}</b></div>${bar(j.percent)}<p class="soft num">${tb(j.detail) || raw('&nbsp;')}</p><div class="warn">${note('warn', t('Do not unplug the disk or switch off the dock or the computer until this is finished.'))}</div>${log}
+  if (j.state === 'running') return html`<section class="card pad job" role="status"><h2>${tb(j.title)}</h2><div class="now"><span>${tb(j.phase)}</span><b>${j.percent >= 0 ? pct(Math.floor(j.percent)) : ''}</b></div>${bar(j.percent)}${figures(j)}<p class="soft num">${tb(j.detail) || raw('&nbsp;')}</p>${steps(j)}<div class="warn">${note('warn', t('Do not unplug the disk or switch off the dock or the computer until this is finished.'))}</div>${log}
     <p style="margin-top:14px">${sure ? html`<button class="btn danger" data-do="cancel" data-id="cancel">${t('Yes, stop and leave the disk unfinished')}</button> <button class="btn" data-do="keep" data-id="keep">${t('Continue')}</button>` : html`<button class="btn" data-do="cancel" data-id="cancel">${t('Stop')}</button>`}</p></section>`;
   const ok = j.state === 'done';
   return html`<section class="card pad job" role="status"><h2>${tb(j.title)}</h2><div class="${ok ? 'good' : 'crit'}" style="margin-top:12px">${note(ok ? 'good' : 'crit', html`<b>${ok ? t('Finished.') : j.state === 'canceled' ? t('Stopped.') : t('Failed.')}</b> ${tb(j.message)}`)}</div>${!ok && log}<p style="margin-top:14px"><button class="btn" data-do="dismiss" data-id="dismiss">${t('OK')}</button></p></section>`;

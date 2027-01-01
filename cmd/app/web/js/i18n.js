@@ -56,6 +56,8 @@ export const size = (w, h) => `\u2066${num(w)} × ${num(h)} mm\u2069`;
 export const num = v => v == null ? null : nf().format(v);
 export const pct = v => v == null ? null : nf({ style: 'percent', maximumFractionDigits: 0 }).format(v / 100);
 export const unit = (v, u, long) => v == null ? null : nf({ style: 'unit', unit: u, unitDisplay: long ? 'long' : 'short', maximumFractionDigits: 1 }).format(v);
+export const speed = n => unit(n / 1e6, 'megabyte-per-second');
+export const span = s => s < 60 ? unit(Math.max(0, Math.round(s)), 'second') : s < 3570 ? unit(Math.round(s / 60), 'minute') : unit(Math.floor(s / 3600), 'hour') + ' ' + unit(Math.floor(s % 3600 / 60), 'minute');
 export function bytes(n) {
   if (n == null) return null;
   const u = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte', 'petabyte'];

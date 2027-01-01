@@ -11,11 +11,14 @@ import (
 	"strings"
 	"sync"
 	"syscall"
+	"time"
 
 	"golang.org/x/sys/windows"
 
 	"olfe.tr/disksentinel-pro/internal/fetch"
 	"olfe.tr/disksentinel-pro/internal/osinst"
+	"olfe.tr/disksentinel-pro/internal/rate"
+	"olfe.tr/disksentinel-pro/internal/raw"
 )
 
 // library manages the installation images on this computer and on the mirror.
@@ -39,6 +42,9 @@ type download struct {
 	Checked int64  `json:"checked"`
 	Total   int64  `json:"total"`
 	Waiting bool   `json:"waiting"`
+	Speed   int64  `json:"speed"` // bytes per second from the server
+	Write   int64  `json:"write"` // bytes per second to the drive
+	Left    int64  `json:"left"`  // seconds, -1: unknown
 	Running bool   `json:"running"`
 	Error   string `json:"error"`
 	cancel  context.CancelFunc
@@ -195,7 +201,7 @@ func (l *library) start(id string) error {
 		return fmt.Errorf("there is not enough free space in %s, choose another folder", dir)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	d := &download{Running: true, Waiting: true, Total: r.Size, cancel: cancel}
+	d := &download{Running: true, Waiting: true, Left: -1, Total: r.Size, cancel: cancel}
 	l.dl[id] = d
 	url, sum, dst := r.URL(), r.SHA256, filepath.Join(dir, r.File)
 	// Some files on the mirror have no version in their name and would collide.
@@ -212,6 +218,7 @@ func (l *library) start(id string) error {
 			l.mu.Lock()
 			d.Waiting = false
 			l.mu.Unlock()
+			go l.watch(ctx, d, filepath.VolumeName(dir))
 			err = fetch.File(ctx, url, dst, sum, func(done, checked, total int64) {
 				l.mu.Lock()
 				d.Done, d.Checked, d.Total = max(d.Done, done), max(d.Checked, checked), total
@@ -230,6 +237,32 @@ func (l *library) start(id string) error {
 		}
 	}()
 	return nil
+}
+
+// watch measures the speed of a running download until ctx ends.
+func (l *library) watch(ctx context.Context, d *download, drive string) {
+	var load, check, write rate.Meter
+	t := time.NewTicker(time.Second)
+	defer t.Stop()
+	for {
+		now := time.Now()
+		n, err := raw.Written(`\\.\` + drive)
+		l.mu.Lock()
+		if err == nil {
+			d.Write = int64(write.Add(now, n))
+		}
+		a, b := load.Add(now, d.Done), check.Add(now, d.Checked)
+		d.Speed, d.Left = int64(a), rate.Left(d.Total-d.Done, a)
+		if d.Done >= d.Total {
+			d.Left = rate.Left(d.Total-d.Checked, b)
+		}
+		l.mu.Unlock()
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+	}
 }
 
 func (l *library) stop(id string) {

@@ -1,6 +1,6 @@
 // Installation images: what is on this computer and what can be downloaded.
 import { $, html, icon, api, toast, bar, update } from './ui.js';
-import { t, tb, bytes, pct } from './i18n.js';
+import { t, tb, bytes, pct, speed, span } from './i18n.js';
 import { S } from './store.js';
 
 export async function refreshLibrary() { S.library = await api('/ops/iso'); return S.library; }
@@ -26,6 +26,7 @@ async function tick() {
   try { await refreshLibrary(); draw(); } catch {}
   timer = setTimeout(tick, Object.values(S.library?.downloads || {}).some(d => d.running) ? 1000 : 4000);
 }
+const numbers = d => html`<small class="stats"><span>${bytes(d.done < d.total ? d.done : d.checked)} / ${bytes(d.total)}</span>${d.done < d.total ? html`<span>${t('Download speed')}: ${speed(d.speed)}</span>` : ''}<span>${t('Write speed')}: ${speed(d.write)}</span>${d.left >= 0 ? html`<span>${t('{0} left', span(d.left))}</span>` : ''}</small>`;
 const fileOf = c => c.id.includes('/windows-server/') ? c.name.replaceAll(' ', '_') + '_EVAL.iso' : c.file;
 
 export function draw() {
@@ -37,7 +38,7 @@ export function draw() {
   <section class="sec"><h2>${t('Download')}</h2><div class="card">${L && html`<div class="row">${icon('folder')}<div class="grow"><b>${t('Download folder')}</b><small><bdi>${L.dir}</bdi></small></div><button class="btn sm" data-do="dir" data-id="dir">${t('Change')}</button></div>`}
     ${error ? html`<div class="blank">${icon('warn')}${error}<br><button class="btn" data-do="again" data-id="again">${t('Try again')}</button></div>` : !C ? html`<div class="pad">${bar(-1)}</div>` : html`<ul class="rows">${C.map(c => {
       const d = L?.downloads[c.id], have = L?.list.some(i => i.path.endsWith('\\' + fileOf(c)) || i.path.endsWith('\\' + c.file)), head = c.group !== group && (group = c.group);
-      return html`${head && html`<li class="grp">${tb(head)}</li>`}<li><div class="grow"><b>${c.name}</b>${d?.running && !d.waiting ? bar(d.total ? (d.done < d.total ? d.done : d.checked) * 100 / d.total : -1) : ''}${d?.error && html`<small class="err">${tb(d.error)}</small>`}</div><span class="soft num">${d?.running ? d.waiting ? t('Waiting its turn') : d.total && d.done >= d.total ? `${t('Checking the file…')} ${pct(Math.min(99, Math.floor(d.checked * 100 / d.total)))}` : d.total ? pct(Math.floor(d.done * 100 / d.total)) : '' : c.size ? bytes(c.size) : ''}</span>${d?.running ? html`<button class="btn sm" data-do="stop" data-id="${c.id}">${t('Stop')}</button>` : have ? html`<span class="good" style="color:var(--c);display:flex;gap:6px">${icon('check')}${t('Downloaded')}</span>` : html`<button class="btn sm" data-do="get" data-id="${c.id}" aria-label="${t('Download {0}', c.name)}">${t('Download')}</button>`}</li>`;
+      return html`${head && html`<li class="grp">${tb(head)}</li>`}<li><div class="grow"><b>${c.name}</b>${d?.running && !d.waiting ? [bar(d.total ? (d.done < d.total ? d.done : d.checked) * 100 / d.total : -1), numbers(d)] : ''}${d?.error && html`<small class="err">${tb(d.error)}</small>`}</div><span class="soft num">${d?.running ? d.waiting ? t('Waiting its turn') : d.total && d.done >= d.total ? `${t('Checking the file…')} ${pct(Math.min(99, Math.floor(d.checked * 100 / d.total)))}` : d.total ? pct(Math.floor(d.done * 100 / d.total)) : '' : c.size ? bytes(c.size) : ''}</span>${d?.running ? html`<button class="btn sm" data-do="stop" data-id="${c.id}">${t('Stop')}</button>` : have ? html`<span class="good" style="color:var(--c);display:flex;gap:6px">${icon('check')}${t('Downloaded')}</span>` : html`<button class="btn sm" data-do="get" data-id="${c.id}" aria-label="${t('Download {0}', c.name)}">${t('Download')}</button>`}</li>`;
     })}</ul>`}</div></section>`);
 }
 

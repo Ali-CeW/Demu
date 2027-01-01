@@ -23,6 +23,8 @@ First open source release.
 - Remote access has its own section in the installation window: Remote Desktop on Windows and SSH on Linux. Both are on
   unless you turn them off.
 - The address of the ISO mirror can be changed.
+- Downloads show their speed, the write speed of the drive and the time left. Running jobs show all their steps, the
+  write speed of the disk, the amount written and the time.
 - Build script, automatic checks and documentation.
 
 ### Changed
