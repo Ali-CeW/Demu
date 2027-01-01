@@ -4,7 +4,7 @@ A single Windows program for everyone who works with many disks: see at once whe
 healthy, erase it safely, install an operating system on it without clicking through a setup, and
 print a label for it.
 
-[Website](https://OWNER.github.io/REPO/) | [User guide](docs/guide.md) ([Türkçe](docs/guide.tr.md)) | [Label variables](docs/labels.md)
+[Website](https://ali-cew.github.io/Demu/) | [User guide](docs/guide.md) ([Türkçe](docs/guide.tr.md)) | [Label variables](docs/labels.md)
 
 <!-- video -->
 
@@ -19,6 +19,15 @@ print a label for it.
 > [!WARNING]
 > This program erases disks. Erased data cannot be brought back. Read [Safety](#safety) before you
 > use it, and disconnect disks that you do not want to touch.
+
+## Why I made it
+
+I work in a data centre, at Olfe. Preparing a server there meant restarting it again and again, waiting each
+time, and spending hours in a noisy room: first to check the health of the disks, then to go back and install the
+system. I made Demu to shorten this work. Connect the disk to your own computer, check its health, erase it, install the
+system and print the label, all in one place. Then put the disk into the server and start it.
+
+Demu is developed by Ali Cem.
 
 ## What it does
 
@@ -39,7 +48,7 @@ New here? The user guide explains every page, in [English](docs/guide.md) and [T
 
 ## Download
 
-1. Get `Demu.exe` from the [latest release](https://github.com/OWNER/REPO/releases/latest).
+1. Get `Demu.exe` from the [latest release](https://github.com/Ali-CeW/Demu/releases/latest).
    There is nothing to install.
 2. Optional: compare its checksum with `SHA256SUMS`:
    `Get-FileHash .\Demu.exe`
@@ -76,7 +85,7 @@ The program is not signed yet, so Windows SmartScreen may show a warning.
 Only 64-bit x86 systems are supported. The tests used US, Turkish, German, French and
 Spanish keyboards and regions. The others follow the documentation of each system but have not been tried. If
 something works or fails for you, please
-[tell us](https://github.com/OWNER/REPO/issues).
+[tell us](https://github.com/Ali-CeW/Demu/issues).
 
 Good to know:
 
@@ -190,8 +199,8 @@ Corrections are very welcome and need no programming, see
 You need [Go](https://go.dev/dl) 1.26 or later and [7-Zip](https://www.7-zip.org) on Windows:
 
 ```powershell
-git clone https://github.com/OWNER/REPO
-cd REPO
+git clone https://github.com/Ali-CeW/Demu
+cd Demu
 .\scripts\build.ps1
 ```
 

@@ -5,7 +5,7 @@ first, so that we can agree on the way.
 
 ## Report a problem
 
-Use the [issue forms](https://github.com/OWNER/REPO/issues/new/choose). Remove serial numbers, names, addresses and
+Use the [issue forms](https://github.com/Ali-CeW/Demu/issues/new/choose). Remove serial numbers, names, addresses and
 passwords from logs and screenshots. For security problems see [SECURITY.md](SECURITY.md).
 
 Test reports are valuable too: which system and version you installed, on which computer, with BIOS or UEFI, and

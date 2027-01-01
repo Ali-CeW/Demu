@@ -7,7 +7,7 @@ Only the latest release gets security fixes.
 ## Report a problem
 
 Please do not open a public issue. Use
-[private reporting](https://github.com/OWNER/REPO/security/advisories/new) on GitHub and describe the version, the steps
+[private reporting](https://github.com/Ali-CeW/Demu/security/advisories/new) on GitHub and describe the version, the steps
 and the possible damage. Do not include real passwords or serial numbers.
 
 We confirm your report, keep you informed and name you in the release notes if you like.
