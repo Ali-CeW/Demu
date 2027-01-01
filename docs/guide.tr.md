@@ -18,7 +18,7 @@ Programın her sayfasındaki **?** düğmesi bu kılavuzun kısa halini açar.
 
 ## Başlangıç
 
-`DiskSentinel-GUI.exe` dosyasını açın ve yönetici iznini verin. Kurulum gerekmez. Solda **Diskler**, **Sistemler** ve
+`Demu.exe` dosyasını açın ve yönetici iznini verin. Kurulum gerekmez. Solda **Diskler**, **Sistemler** ve
 **Etiketler** sayfaları, altlarında yazıcı ve ayarlar bulunur.
 
 ![Diskler sayfası](guide/disks.png)
@@ -74,9 +74,20 @@ Windows'un çalıştığı disk her zaman kilitlidir.
 3. Bilgisayar adı, kullanıcı ve şifre girin. Uzak Masaüstü (RDP) ya da SSH zaten açıktır.
 4. [Nelerin kaldırılacağını](#temizlik-debloat-seviyeleri) seçin.
 5. Seri numarasıyla onaylayın ve bekleyin. Pencere her adımı, hızı ve kalan süreyi gösterir.
-6. Diski bilgisayara takıp açın.
+6. [Diski çıkarın](#diski-çıkarma), bilgisayara takıp açın.
+
+![Arama ve kategorilerle Sistemler sayfası](guide/systems.png)
 
 ![Sistem kurma](guide/install.png)
+
+## Diski çıkarma
+
+İş bitince karttaki ya da diskin adının yanındaki **Güvenle çıkar** düğmesine tıklayın. Program söyleyince diski çekin.
+Dock'ta birden fazla disk varsa program önce hepsinin adını gösterir, çünkü birlikte kapanırlar.
+
+İş sürerken bilgisayarın başından kalkacaksanız kartındaki **Her şey bitince bilgisayarı kapat** kutusunu işaretleyin.
+Program kapatmadan önce bir dakika geri sayar, isterseniz durdurabilirsiniz. Bir iş başarısız olduysa bilgisayar açık
+kalır, böylece ne olduğunu okuyabilirsiniz.
 
 ## Temizlik (debloat) seviyeleri
 
@@ -100,7 +111,7 @@ aboneliksiz çalıştırır. *Standart* ayrıca yalnızca kümelerin (cluster) i
 
 1. **Sistemler** sayfasında bir Windows ISO'sunun yanındaki **Temiz ISO oluştur** düğmesine tıklayın.
 2. Sürümü ve bir ya da daha fazla seviyeyi seçin. İndirme klasöründe her seviye için ayrı bir ISO oluşur.
-3. Bu dosyadan başlayan Windows kurulumu diski, kullanıcıyı ve şifreyi sorar. Kendiliğinden disk silmez.
+3. Windows kurulumu dosyayı örneğin *Windows 11 Pro 24H2 - Demu Debloat Max* adıyla gösterir. Diski, kullanıcıyı ve şifreyi sorar. Kendiliğinden disk silmez.
 
 Microsoft, değiştirilmiş Windows dosyalarının dağıtılmasına izin vermez. Bu dosyaları kendi bilgisayarlarınız için kullanın.
 
@@ -121,7 +132,7 @@ Boot'u kapatın.
 1. **Etiketler** sayfasını açın, soldan bir şablon ya da boş bir etiket seçin.
 2. Üstten etiket boyutunu ayarlayın.
 3. Metin, QR kod, barkod, çizgi ve resim ekleyin. Fareyle sürükleyin; boyut, yazı tipi ve konum sağdadır.
-4. Model, seri numarası, kapasite ya da sağlık gibi alanlar ekleyin. Yazdırırken diskin değerleriyle dolarlar.
+4. Model, seri numarası, kapasite ya da sağlık gibi alanlar ekleyin. Yazdırırken diskin değerleriyle dolarlar. [Bütün değişkenler ve örnekler](labels.tr.md)
 5. Gerçek veriyle görmek için etiketin altından bir disk seçin, sonra **Yazdır** düğmesine tıklayın.
 
 ![Etiket tasarımcısı](guide/labels.png)

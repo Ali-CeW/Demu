@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"olfe.tr/disksentinel-pro/internal/printers"
+	"olfe.tr/demu/internal/printers"
 )
 
 // print sends a job with the sequence of this printer family and waits until

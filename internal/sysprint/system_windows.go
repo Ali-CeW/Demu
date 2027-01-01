@@ -11,7 +11,7 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
-	"olfe.tr/disksentinel-pro/internal/printers"
+	"olfe.tr/demu/internal/printers"
 )
 
 // System prints through the drivers installed in Windows.

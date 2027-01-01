@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"olfe.tr/disksentinel-pro/internal/osinst/region"
+	"olfe.tr/demu/internal/osinst/region"
 )
 
 // NICMAC is the address of the virtual network card in the installation machine.
@@ -158,7 +158,7 @@ ordering = "before-network"
 // replaces the name of the virtual network card with that of the real one. It also
 // removes the serial console, in case a newer installer copied it (see kernelLine).
 const firstBoot = `#!/bin/bash
-# Olfe Disk Sentinel: adapt the network card name to the real hardware (runs once)
+# Demu: adapt the network card name to the real hardware (runs once)
 if grep -qs "console=ttyS" /etc/default/grub.d/installer.cfg; then
     rm -f /etc/default/grub.d/installer.cfg
     update-grub

@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"olfe.tr/disksentinel-pro/internal/printers"
+	"olfe.tr/demu/internal/printers"
 )
 
 // other is a second kind of printer that takes manual addresses.

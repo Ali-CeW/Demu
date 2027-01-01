@@ -19,8 +19,10 @@ const HELP = {
     [K('Print a label'), K('Click "Print label" at the top right. Model, serial number and health are filled in by themselves.')],
     [K('Empty a disk'), K('"Delete all partitions" takes seconds. "Erase completely" overwrites everything and is the right choice before a disk leaves your hands.')],
     [K('Install a system'), K('Choose Windows, Proxmox or Linux, a name and a password. The program installs everything by itself. Then put the disk into the computer and switch it on.')],
+    [K('Take the disk out'), K('When the work is done, click "Remove safely" and wait for the message. While something is running, you can also tick "Switch off the computer when everything is finished".')],
     [K('Protection'), K('Before anything is erased you type the last characters of the serial number. The disk that Windows runs from is always locked.')]]],
   systems: [K('Systems'), [
+    [K('Find a system'), K('Type a part of the name, or show one kind only. "Debloat" shows the images from which the unneeded things are already removed.')],
     [K('Get an image'), K('Download a system from the list or add your own ISO file. Every download is checked before you can use it.')],
     [K('Make a clean ISO'), K('Choose a Windows image, the edition and one or more levels. You get one ISO file per level, without the apps you do not need.')],
     [K('Use the clean ISO'), K('Install it on a disk with this program, or copy it to a USB drive with Ventoy and start any computer from it.')]]],

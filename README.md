@@ -1,8 +1,12 @@
-# Olfe Disk Sentinel
+# Demu
 
 A single Windows program for everyone who works with many disks: see at once whether a disk is
 healthy, erase it safely, install an operating system on it without clicking through a setup, and
 print a label for it.
+
+[Website](https://OWNER.github.io/REPO/) | [User guide](docs/guide.md) ([Türkçe](docs/guide.tr.md)) | [Label variables](docs/labels.md)
+
+<!-- video -->
 
 ![The program in light mode](docs/screenshot-light.png)
 
@@ -31,14 +35,14 @@ print a label for it.
 - **Labels:** designs disk labels with text, QR codes, barcodes and pictures, and prints them on NIIMBOT printers
   over Bluetooth, on every printer installed in Windows and on network label printers.
 
-New here? The [user guide](docs/guide.md) ([Türkçe](docs/guide.tr.md)) explains every page.
+New here? The user guide explains every page, in [English](docs/guide.md) and [Turkish](docs/guide.tr.md).
 
 ## Download
 
-1. Get `DiskSentinel-GUI.exe` from the [latest release](https://github.com/OWNER/REPO/releases/latest).
+1. Get `Demu.exe` from the [latest release](https://github.com/OWNER/REPO/releases/latest).
    There is nothing to install.
 2. Optional: compare its checksum with `SHA256SUMS`:
-   `Get-FileHash .\DiskSentinel-GUI.exe`
+   `Get-FileHash .\Demu.exe`
 3. Start it. Windows asks for administrator rights, because reading and writing disks needs them.
 
 You need 64-bit Windows 10 or 11, or Windows Server 2016 or later, with the
@@ -66,8 +70,8 @@ The program is not signed yet, so Windows SmartScreen may show a warning.
 | Ubuntu Server | 22.04 and later | **Tested** with 26.04.1: starts in BIOS and UEFI virtual machines. Others not tested |
 | AlmaLinux | 9, 10 (minimal or DVD) | **Tested** with 10.2: starts in BIOS and UEFI virtual machines. 9 not tested |
 | Rocky Linux, CentOS Stream, Oracle Linux, RHEL | 9, 10 | Supported by design, not tested |
-| Windows Server | 2016, 2019, 2022, 2025 | **Tested** with 2025: starts in BIOS and UEFI virtual machines. Others not tested |
-| Windows | 10 (1607 and later), 11 | **Tested** with 11 Enterprise 24H2: starts in a UEFI virtual machine. 10 not tested |
+| Windows Server | 2016, 2019, 2022, 2025 | **Tested** with 2022 (UEFI) and 2025 (BIOS and UEFI), also at the level Max: both start and accept Remote Desktop. 2016 and 2019 install without errors, but were not started |
+| Windows | 10 (1607 and later), 11 | **Tested** with 10 Pro 22H2 at the level Max and 11 Enterprise 24H2: start in UEFI virtual machines |
 
 Only 64-bit x86 systems are supported. The tests used US, Turkish, German, French and
 Spanish keyboards and regions. The others follow the documentation of each system but have not been tried. If
@@ -153,6 +157,18 @@ There is no warranty, see [LICENSE](LICENSE). Found a security problem? See [SEC
 
 ![The label designer](docs/screenshot-labels.png)
 
+A label contains variables. Write `{model}`, `{serial}` or `{health}` into a text, a QR code or a barcode, and the program
+replaces it with the value of the disk when it prints:
+
+| You write | It prints |
+| --- | --- |
+| `{model}` | Samsung SSD 870 EVO 1TB |
+| `S/N {serial}` | S/N S6PTNM0T512345K |
+| `{capacity} {type}, {health}` | 1 TB SSD, 96% |
+| `{status}` | Healthy |
+
+All 18 variables with examples: [docs/labels.md](docs/labels.md) ([Türkçe](docs/labels.tr.md)).
+
 - **NIIMBOT** printers over Bluetooth or a serial port. Not every model has been tried.
 - **Every printer installed in Windows.**
 - **Label and receipt printers that understand ZPL, TSPL, EPL, CPCL or ESC/POS**, over the network (port 9100), a
@@ -179,7 +195,7 @@ cd REPO
 .\scripts\build.ps1
 ```
 
-The result is `dist\DiskSentinel-GUI.exe`. The script downloads QEMU, which is too large for the repository,
+The result is `dist\Demu.exe`. The script downloads QEMU, which is too large for the repository,
 and checks it. [docs/BUILD.md](docs/BUILD.md) explains the details.
 
 ## How it works

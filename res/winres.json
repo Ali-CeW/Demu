@@ -8,10 +8,10 @@
     "#1": {
       "0409": {
         "identity": {
-          "name": "Olfe.DiskSentinel.GUI",
+          "name": "Olfe.Demu",
           "version": "3.0.0.0"
         },
-        "description": "Olfe Disk Sentinel",
+        "description": "Demu",
         "minimum-os": "win8.1",
         "execution-level": "administrator",
         "ui-access": false,
@@ -38,12 +38,12 @@
         },
         "info": {
           "0409": {
-            "FileDescription": "Olfe Disk Sentinel",
-            "ProductName": "Olfe Disk Sentinel",
+            "FileDescription": "Demu",
+            "ProductName": "Demu",
             "CompanyName": "Olfe",
             "FileVersion": "3.0.0.0",
             "ProductVersion": "3.0.0.0",
-            "OriginalFilename": "DiskSentinel-GUI.exe"
+            "OriginalFilename": "Demu.exe"
           }
         }
       }

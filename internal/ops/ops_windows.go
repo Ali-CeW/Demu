@@ -23,10 +23,10 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"olfe.tr/disksentinel-pro/internal/osinst"
-	"olfe.tr/disksentinel-pro/internal/pve"
-	"olfe.tr/disksentinel-pro/internal/rate"
-	"olfe.tr/disksentinel-pro/internal/raw"
+	"olfe.tr/demu/internal/osinst"
+	"olfe.tr/demu/internal/pve"
+	"olfe.tr/demu/internal/rate"
+	"olfe.tr/demu/internal/raw"
 )
 
 // SmartDisk holds the fields used from the disk record of the health engine.

@@ -1,6 +1,6 @@
 // State shared by the screens.
 export const S = {
-  snap: null, sel: null, plans: {}, jobs: [], drives: null, page: 'disks', showHidden: false,
+  snap: null, sel: null, plans: {}, jobs: [], power: { on: false, left: -1 }, drives: null, page: 'disks', showHidden: false,
   settings: { language: '', theme: '', mirror: '', company: '', logo: '' },
   printer: null, templates: null, library: null, catalog: null, choices: null,
 };

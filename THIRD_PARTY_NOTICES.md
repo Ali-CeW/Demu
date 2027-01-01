@@ -1,6 +1,6 @@
 # Third-party notices
 
-Olfe Disk Sentinel itself is released under the MIT licence, see [LICENSE](LICENSE).
+Demu itself is released under the MIT licence, see [LICENSE](LICENSE).
 It contains or is based on the work listed here. Thank you to all authors.
 
 | Component | Used for | Licence |

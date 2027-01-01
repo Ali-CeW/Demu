@@ -13,9 +13,9 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"olfe.tr/disksentinel-pro/internal/ops"
-	"olfe.tr/disksentinel-pro/internal/osinst"
-	"olfe.tr/disksentinel-pro/internal/usb"
+	"olfe.tr/demu/internal/ops"
+	"olfe.tr/demu/internal/osinst"
+	"olfe.tr/demu/internal/usb"
 )
 
 func reply(w http.ResponseWriter, v any, err error) {
@@ -138,6 +138,34 @@ func (a *app) handler() http.Handler {
 		err := read(r, 1<<12, &q)
 		if err == nil {
 			a.mgr.Cancel(q.Key)
+		}
+		reply(w, ok, err)
+	})
+
+	m.HandleFunc("POST /ops/eject", func(w http.ResponseWriter, r *http.Request) {
+		var q struct {
+			Key string
+			All bool
+		}
+		err := read(r, 1<<12, &q)
+		var others []string
+		if err == nil {
+			others, err = a.eject(q.Key, q.All)
+		}
+		reply(w, map[string]any{"others": others}, err)
+	})
+	m.HandleFunc("GET /ops/power", func(w http.ResponseWriter, _ *http.Request) {
+		on, left := a.power.status()
+		reply(w, map[string]any{"on": on, "left": left}, nil)
+	})
+	m.HandleFunc("POST /ops/power", func(w http.ResponseWriter, r *http.Request) {
+		var q struct{ On bool }
+		err := read(r, 1<<12, &q)
+		if err == nil && q.On && !a.busy() {
+			err = errors.New("nothing is running")
+		}
+		if err == nil {
+			a.power.set(q.On)
 		}
 		reply(w, ok, err)
 	})

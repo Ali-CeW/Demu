@@ -1,4 +1,4 @@
-module olfe.tr/disksentinel-pro
+module olfe.tr/demu
 
 go 1.26.0
 

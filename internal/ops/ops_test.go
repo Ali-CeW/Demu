@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"olfe.tr/disksentinel-pro/internal/osinst"
+	"olfe.tr/demu/internal/osinst"
 )
 
 func TestConfirmWord(t *testing.T) {

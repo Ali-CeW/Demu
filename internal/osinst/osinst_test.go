@@ -6,11 +6,13 @@ import (
 	"encoding/xml"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 
-	"olfe.tr/disksentinel-pro/internal/pve"
+	"olfe.tr/demu/internal/pve"
 )
 
 func good() Options {
@@ -385,6 +387,9 @@ func TestISOFiles(t *testing.T) {
 	if len(f[0].Label) > 32 || f[0].Label != "W_10_PRO_22H2_TR_BASIT" {
 		t.Error(f[0].Label)
 	}
+	if f[0].Title != "Windows 10 Pro 22H2 - Demu Debloat Basit" {
+		t.Error(f[0].Title)
+	}
 	a := o.answer(e)
 	if err := xml.Unmarshal([]byte(a), new(struct{})); err != nil {
 		t.Error(err)
@@ -487,5 +492,23 @@ func TestISOIsClosedByTheLastUser(t *testing.T) {
 	closeISO(`C:\b.iso`)
 	if n != 1 || len(isoUsed)+len(isoOurs) != 0 {
 		t.Fatal(n, isoUsed, isoOurs)
+	}
+}
+
+func TestDetach(t *testing.T) {
+	dir := t.TempDir()
+	v := filepath.Join(dir, "win-1", "work.vhdx")
+	if err := os.MkdirAll(filepath.Dir(v), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(v, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	old, got := dismount, ""
+	defer func() { dismount = old }()
+	dismount = func(p string) { got += p }
+	Detach(dir)
+	if got != v {
+		t.Errorf("detached %q", got)
 	}
 }

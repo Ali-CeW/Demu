@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"strings"
 
-	"olfe.tr/disksentinel-pro/internal/fetch"
+	"olfe.tr/demu/internal/fetch"
 )
 
 // ISOOptions describe cleaned installation images made from a Windows ISO.
@@ -31,6 +31,7 @@ type ISOOptions struct {
 type ISOFile struct {
 	Path  string
 	Label string
+	Title string // what Windows Setup shows in its list
 	Level Level
 }
 
@@ -80,12 +81,19 @@ func (o *ISOOptions) Files(e *Edition) ([]ISOFile, error) {
 		if !reWord.MatchString(word) {
 			word = levelNames[l]
 		}
+		title := strings.TrimSpace(e.Name)
+		if r := e.release(); r != "" && !e.Server {
+			title += " " + r
+		}
+		if title += " - Demu"; l > 0 {
+			title += " Debloat " + word
+		}
 		label := strings.ToUpper(strings.ReplaceAll(name, "Windows", "W") + "_" + word)
 		file := name + "_Normal.iso"
 		if l > 0 {
 			file = fmt.Sprintf("%s_Debloat_%d_%s.iso", name, l, word)
 		}
-		out = append(out, ISOFile{Path: filepath.Join(o.Dir, file), Label: label[:min(len(label), 32)], Level: l})
+		out = append(out, ISOFile{Path: filepath.Join(o.Dir, file), Label: label[:min(len(label), 32)], Title: title, Level: l})
 	}
 	return out, nil
 }
@@ -128,13 +136,13 @@ func CleanISO(ctx context.Context, o *ISOOptions, e *Edition, workDir string, at
 	}
 	var sets []map[string]any
 	for _, f := range files {
-		sets = append(sets, map[string]any{"level": f.Level, "out": f.Path + ".part", "label": f.Label})
+		sets = append(sets, map[string]any{"level": f.Level, "out": f.Path + ".part", "label": f.Label, "title": f.Title, "text": f.Title})
 		defer os.Remove(f.Path + ".part")
 	}
 	var made []struct{ Path, SHA256 string }
 	var jerr error
 	rdp := &Options{RDP: o.RDP}
-	err = runScript(ctx, workDir, map[string]any{"mode": "iso", "iso": o.ISO, "edition": e.Index, "name": e.Name, "client": !e.Server && !strings.Contains(e.Edition, "Eval"), "rdp": o.RDP,
+	err = runScript(ctx, workDir, map[string]any{"mode": "iso", "iso": o.ISO, "edition": e.Index, "name": e.Name, "flags": e.Edition, "client": !e.Server && !strings.Contains(e.Edition, "Eval"), "rdp": o.RDP,
 		"sets": sets, "unattend": o.answer(e), "first": rdp.first()}, attach, func(k byte, t string) {
 		switch k {
 		case 'A':

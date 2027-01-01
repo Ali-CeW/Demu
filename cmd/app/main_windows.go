@@ -1,4 +1,4 @@
-// Olfe Disk Sentinel: a desktop window for checking, erasing and installing disks.
+// Demu: a desktop window for checking, erasing and installing disks.
 package main
 
 import (
@@ -19,14 +19,15 @@ import (
 	webview2 "github.com/jchv/go-webview2"
 	"golang.org/x/sys/windows"
 
-	"olfe.tr/disksentinel-pro/internal/health"
-	"olfe.tr/disksentinel-pro/internal/labels"
-	"olfe.tr/disksentinel-pro/internal/niimbot"
-	"olfe.tr/disksentinel-pro/internal/ops"
-	"olfe.tr/disksentinel-pro/internal/sysprint"
+	"olfe.tr/demu/internal/health"
+	"olfe.tr/demu/internal/labels"
+	"olfe.tr/demu/internal/niimbot"
+	"olfe.tr/demu/internal/ops"
+	"olfe.tr/demu/internal/osinst"
+	"olfe.tr/demu/internal/sysprint"
 )
 
-const appName = "Olfe Disk Sentinel"
+const appName = "Demu"
 
 // version is set by the release build with -ldflags "-X main.version=…".
 var version = "3.0.0"
@@ -59,6 +60,7 @@ func workDir(prefix string) (string, error) {
 	// time, so they cannot be in use.
 	old, _ := filepath.Glob(filepath.Join(root, prefix+"????????????????"))
 	for _, d := range old {
+		osinst.Detach(d)
 		_ = os.RemoveAll(d)
 	}
 	b := make([]byte, 8)
@@ -112,6 +114,8 @@ type app struct {
 	printer *niimbot.Manager
 	labels  *labels.Store
 	set     *settings
+	power   power
+	off     func() // switches the computer off
 
 	mu   sync.Mutex
 	hwnd windows.HWND
@@ -215,6 +219,11 @@ func main() {
 	start := "http://" + a.host + "/?t=" + a.token
 	srv := &http.Server{Handler: a.handler(), ReadHeaderTimeout: 10 * time.Second}
 	go func() { _ = srv.Serve(l) }()
+	a.off = switchOff
+	if headless != "" {
+		a.off = func() { fmt.Println("switch off") } // a test must not do it
+	}
+	go a.watchPower()
 
 	cleanup := func() {
 		a.mgr.StopAll(15 * time.Second)

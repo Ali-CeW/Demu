@@ -35,7 +35,7 @@ jobs:
           TAG: ${{ github.ref_name }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          $files = 'dist/DiskSentinel-GUI.exe', 'dist/SHA256SUMS', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/licenses/GPL-2.0.txt', 'docs/licenses/LGPL-2.1.txt'
+          $files = 'dist/Demu.exe', 'dist/SHA256SUMS', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/licenses/GPL-2.0.txt', 'docs/licenses/LGPL-2.1.txt'
           $options = @('--draft', '--verify-tag', '--generate-notes', '--title', $env:TAG)
           if ($env:TAG.Contains('-')) { $options += '--prerelease' }
           gh release create $env:TAG @files @options

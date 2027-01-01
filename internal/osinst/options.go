@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"olfe.tr/disksentinel-pro/internal/osinst/region"
+	"olfe.tr/demu/internal/osinst/region"
 )
 
 // Level says how much is removed from a system.

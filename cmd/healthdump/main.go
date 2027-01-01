@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"os"
 
-	"olfe.tr/disksentinel-pro/internal/health"
+	"olfe.tr/demu/internal/health"
 )
 
 func main() {

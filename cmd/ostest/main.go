@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"olfe.tr/disksentinel-pro/internal/osinst"
+	"olfe.tr/demu/internal/osinst"
 )
 
 func check(err error) {

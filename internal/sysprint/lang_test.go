@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"olfe.tr/disksentinel-pro/internal/printers"
+	"olfe.tr/demu/internal/printers"
 )
 
 // sample has thin lines, empty bands, long runs and noise.

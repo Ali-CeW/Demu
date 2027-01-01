@@ -18,7 +18,7 @@ Every page of the program has a **?** button with a short version of this guide.
 
 ## Start
 
-Start `DiskSentinel-GUI.exe` and allow the administrator rights. Nothing is installed. On the left are the pages
+Start `Demu.exe` and allow the administrator rights. Nothing is installed. On the left are the pages
 **Disks**, **Systems** and **Labels**, below them the printer and the settings.
 
 ![The page Disks](guide/disks.png)
@@ -74,9 +74,20 @@ disk. The disk that Windows runs from is always locked.
 3. Enter a name, a user and a password. Remote Desktop or SSH is already turned on.
 4. Choose [what should be removed](#clean-up-levels).
 5. Confirm with the serial number and wait. The window shows every step, the speed and the remaining time.
-6. Put the disk into the computer and switch it on.
+6. [Take the disk out](#take-the-disk-out), put it into the computer and switch it on.
+
+![The page Systems with search and categories](guide/systems.png)
 
 ![Installing a system](guide/install.png)
+
+## Take the disk out
+
+When a job is finished, click **Remove safely** on the card or next to the name of the disk. Unplug the disk when the
+program says so. If a dock holds several disks, the program names all of them first, because they are switched off together.
+
+To leave while a job is running, tick **Switch off the computer when everything is finished** on its card. The program
+counts down one minute before it switches the computer off, and you can stop it. If a job failed, the computer stays
+on, so that you can read what happened.
 
 ## Clean-up levels
 
@@ -100,7 +111,7 @@ without a subscription, *Standard* also turns off the high availability services
 
 1. Open **Systems** and click **Make a clean ISO** next to a Windows image.
 2. Choose the edition and one or more levels. You get one ISO file per level in the download folder.
-3. Windows Setup from such a file asks for the disk, the user and the password. It never erases a disk by itself.
+3. Windows Setup shows the file as, for example, *Windows 11 Pro 24H2 - Demu Debloat Max*. It asks for the disk, the user and the password. It never erases a disk by itself.
 
 Microsoft does not allow passing on changed Windows files. Keep them for your own computers.
 
@@ -121,7 +132,7 @@ turn Secure Boot off.
 1. Open **Labels** and choose a template on the left, or an empty one.
 2. Set the size of your label at the top.
 3. Add text, QR codes, barcodes, lines and pictures. Drag them with the mouse; size, font and position are on the right.
-4. Insert fields such as model, serial number, capacity or health. They are replaced by the values of the disk.
+4. Insert fields such as model, serial number, capacity or health. They are replaced by the values of the disk. [All variables with examples](labels.md)
 5. Choose a disk below the label to see it with real data, then click **Print**.
 
 ![The label designer](guide/labels.png)

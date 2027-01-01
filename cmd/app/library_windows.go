@@ -16,10 +16,10 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"olfe.tr/disksentinel-pro/internal/fetch"
-	"olfe.tr/disksentinel-pro/internal/osinst"
-	"olfe.tr/disksentinel-pro/internal/rate"
-	"olfe.tr/disksentinel-pro/internal/raw"
+	"olfe.tr/demu/internal/fetch"
+	"olfe.tr/demu/internal/osinst"
+	"olfe.tr/demu/internal/rate"
+	"olfe.tr/demu/internal/raw"
 )
 
 // library manages the installation images on this computer and on the mirror.
@@ -49,6 +49,7 @@ type download struct {
 	Running bool   `json:"running"`
 	Error   string `json:"error"`
 	cancel  context.CancelFunc
+	ended   time.Time // only after an error
 }
 
 func newLibrary(path, def string) *library {
@@ -249,7 +250,7 @@ func (l *library) start(id string) error {
 		if errors.Is(err, context.Canceled) {
 			delete(l.dl, id)
 		} else if err != nil {
-			d.Error = err.Error()
+			d.Error, d.ended = err.Error(), time.Now()
 		}
 	}()
 	return nil
@@ -287,6 +288,16 @@ func (l *library) stop(id string) {
 	if d := l.dl[id]; d != nil && d.cancel != nil {
 		d.cancel()
 	}
+}
+
+// failed tells whether a download ended with an error since t.
+func (l *library) failed(t time.Time) bool {
+	for _, d := range l.downloads() {
+		if !d.Running && d.Error != "" && d.ended.After(t) {
+			return true
+		}
+	}
+	return false
 }
 
 func (l *library) busy() bool {

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"olfe.tr/disksentinel-pro/internal/osinst/region"
+	"olfe.tr/demu/internal/osinst/region"
 )
 
 func TestSHA512Crypt(t *testing.T) {

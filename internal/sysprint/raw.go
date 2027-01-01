@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"olfe.tr/disksentinel-pro/internal/printers"
+	"olfe.tr/demu/internal/printers"
 )
 
 // Raw drives printers in their own command language over TCP, a serial port

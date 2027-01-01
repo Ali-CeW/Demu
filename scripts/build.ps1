@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Builds dist\DiskSentinel-GUI.exe.
+Builds dist\Demu.exe.
 
 .DESCRIPTION
 The program contains a small part of QEMU, which is not stored in the repository.
@@ -91,10 +91,10 @@ try {
 
     $flags = '-s -w -H windowsgui'
     if ($Version) { $flags += " -X main.version=$Version" }
-    $exe = 'dist/DiskSentinel-GUI.exe'
+    $exe = 'dist/Demu.exe'
     Invoke-Tool go @('build', '-trimpath', '-ldflags', $flags, '-o', $exe, './cmd/app')
     $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLower()
-    [IO.File]::WriteAllText((Join-Path $root 'dist\SHA256SUMS'), "$hash *DiskSentinel-GUI.exe`n")
+    [IO.File]::WriteAllText((Join-Path $root 'dist\SHA256SUMS'), "$hash *Demu.exe`n")
     Write-Host "$exe  SHA-256 $hash"
 }
 finally {

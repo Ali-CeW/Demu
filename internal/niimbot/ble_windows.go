@@ -21,7 +21,7 @@ import (
 	"github.com/saltosystems/winrt-go/windows/foundation"
 	"tinygo.org/x/bluetooth"
 
-	"olfe.tr/disksentinel-pro/internal/printers"
+	"olfe.tr/demu/internal/printers"
 )
 
 // printerService is the service most of these printers have. It is only a

@@ -216,3 +216,5 @@ legend { font-weight:600; margin-bottom:10px; }
 
 .filter { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; } .filter .search { flex:1 1 240px; } .filter .search input { width:100%; } .filter + .pick { margin-top:10px; } fieldset .filter { margin-top:0; } .filter .seg { flex-wrap:wrap; }
 #sysl > .sec { margin-top:28px; } #sysl > .sec:first-child { margin-top:20px; }
+.check.off { margin-top:14px; }
+#off { width:min(440px,94vw); } #off .left { font-size:40px; font-weight:600; line-height:1.2; margin-bottom:8px; font-variant-numeric:tabular-nums; }

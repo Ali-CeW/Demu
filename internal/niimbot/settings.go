@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"olfe.tr/disksentinel-pro/internal/printers"
+	"olfe.tr/demu/internal/printers"
 )
 
 // Limits for settings and jobs.

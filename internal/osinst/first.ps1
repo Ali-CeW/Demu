@@ -1,7 +1,12 @@
-# Olfe Disk Sentinel: runs once when Windows starts for the first time.
-$done = "$env:WINDIR\Setup\Scripts\olfe-done.txt"
+# Demu: runs once when Windows starts for the first time.
+# Windows restarts by itself five minutes after a driver has asked for it. On a slow computer that
+# is in the middle of the first setup, which then does not finish. So the first run, before anyone
+# is signed in, turns this off, and the run at the first sign-in turns it on again.
+$first = [Security.Principal.WindowsIdentity]::GetCurrent().IsSystem
+& "$env:WINDIR\System32\schtasks.exe" /Change /TN '\Microsoft\Windows\Plug and Play\Device Install Reboot Required' $(if ($first) { '/Disable' } else { '/Enable' }) 2>&1 | Out-Null
+$done = "$env:WINDIR\Setup\Scripts\demu-done.txt"
 if (Test-Path $done) { exit }
-$log = "$env:WINDIR\Setup\Scripts\olfe-first.log"
+$log = "$env:WINDIR\Setup\Scripts\demu-first.log"
 Start-Transcript $log -Append | Out-Null
 $ok = $true
 if ('@CIDR@') {

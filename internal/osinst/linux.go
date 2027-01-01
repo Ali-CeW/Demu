@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"olfe.tr/disksentinel-pro/internal/pve"
+	"olfe.tr/demu/internal/pve"
 )
 
 // The disk will move to another computer, so every system gets: GPT, BIOS and

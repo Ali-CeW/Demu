@@ -16,7 +16,7 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"olfe.tr/disksentinel-pro/internal/osinst"
+	"olfe.tr/demu/internal/osinst"
 )
 
 // options are the choices of the user. Prefs holds small things the page remembers,

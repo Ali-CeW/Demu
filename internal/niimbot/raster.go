@@ -5,7 +5,7 @@ import (
 	"math"
 	"math/bits"
 
-	"olfe.tr/disksentinel-pro/internal/printers"
+	"olfe.tr/demu/internal/printers"
 )
 
 // bitmap is a 1 bit picture, rows padded to whole bytes, 1 = black.

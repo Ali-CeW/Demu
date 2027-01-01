@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"olfe.tr/disksentinel-pro/internal/printers"
+	"olfe.tr/demu/internal/printers"
 )
 
 var fast = timing{answer: 60 * time.Millisecond, page: 200 * time.Millisecond, poll: time.Millisecond, stall: 300 * time.Millisecond}

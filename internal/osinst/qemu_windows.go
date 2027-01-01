@@ -18,7 +18,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"olfe.tr/disksentinel-pro/internal/pve"
+	"olfe.tr/demu/internal/pve"
 )
 
 // Linux runs the installer in QEMU against the disk.

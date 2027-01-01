@@ -10,7 +10,7 @@ import (
 	"regexp"
 	"strings"
 
-	"olfe.tr/disksentinel-pro/internal/pve"
+	"olfe.tr/demu/internal/pve"
 )
 
 // Image is a recognised installation ISO.

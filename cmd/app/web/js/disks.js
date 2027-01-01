@@ -101,8 +101,8 @@ function detail(d) {
   const probs = [...(d.problems || []), ...(d.smartError ? [d.smartError] : [])];
   return html`<div class="head"><div><h1 class="sel"><bdi>${name(d)}</bdi></h1><div class="meta"><span>${bytes(d.sizeBytes)}</span><span>${d.mediaType || t('Unknown type')}${d.busType && d.busType !== d.mediaType ? `, ${d.busType}` : ''}</span>${d.driveLetters?.length ? html`<span>${d.driveLetters.join(' ')}</span>` : ''}
       <button class="copy" data-do="copy" data-id="copy" title="${t('Copy serial number')}"><bdi>${d.serial || t('No serial number')}</bdi>${d.serial && icon('copy')}</button></div></div>
-      <button class="btn" data-do="label" data-id="label">${icon('label')}${t('Print label')}</button><button class="btn ghost" data-do="${d.hidden ? 'unhide' : 'hide'}" data-id="hide">${icon(d.hidden ? 'show' : 'hide')}${d.hidden ? t('Show again') : t('Hide')}</button></div>
-  ${j && jobCard(j, sure)}
+      <button class="btn" data-do="label" data-id="label">${icon('label')}${t('Print label')}</button>${removable(d) && j?.state !== 'running' ? html`<button class="btn" data-do="eject" data-id="eject">${icon('eject')}${t('Remove safely')}</button>` : ''}<button class="btn ghost" data-do="${d.hidden ? 'unhide' : 'hide'}" data-id="hide">${icon(d.hidden ? 'show' : 'hide')}${d.hidden ? t('Show again') : t('Hide')}</button></div>
+  ${j && jobCard(j, sure, d)}
   <section class="card"><div class="pad health ${c}"><div class="big">${d.health >= 0 ? pct(d.health) : icon(pic(d))}</div><div><h2>${verdict(d)}</h2><p>${t(VERDICT[c][1])}</p></div>
     ${d.health >= 0 && html`<div class="scale" aria-hidden="true"><i style="width:${d.health}%"></i></div><div class="ends" aria-hidden="true"><span>${num(0)}</span><span>${num(50)}</span><span>${num(100)}</span></div>`}
     ${probs.length ? html`<ul class="probs">${probs.map(x => html`<li>${icon('warn')}<span>${tb(x)}</span></li>`)}</ul>` : ''}</div>
@@ -145,13 +145,16 @@ const figures = j => html`<dl class="figures">${[
 ].map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>`;
 const steps = j => j.steps?.length > 1 ? html`<ol class="steps">${j.steps.map((s, i) => html`<li class="${i < j.step ? 'past' : i === j.step ? 'here' : ''}" ${i === j.step ? raw('aria-current="step"') : ''}>${i < j.step ? icon('check') : html`<i></i>`}<span>${tb(s)}</span></li>`)}</ol>` : '';
 
-export function jobCard(j, sure) {
+const removable = d => d?.busType === 'USB' && !d.isSystem;
+const later = () => html`<label class="check off"><input type="checkbox" data-off ${S.power.on ? raw('checked') : ''}><span>${t('Switch off the computer when everything is finished')}<small class="hint">${t('Only if everything succeeds. You then have one minute to stop it.')}</small></span></label>`;
+
+export function jobCard(j, sure, d) {
   const iso = j.key === 'iso';
   const log = j.log?.length ? html`<details id="d-log"><summary>${t('Detailed log')}</summary><div class="log" data-keep="log">${j.log.join('\n')}</div></details>` : '';
-  if (j.state === 'running') return html`<section class="card pad job" role="status"><h2>${tb(j.title)}</h2><div class="now"><span>${tb(j.phase)}</span><b>${j.percent >= 0 ? pct(Math.floor(j.percent)) : ''}</b></div>${bar(j.percent)}${figures(j)}<p class="soft num">${tb(j.detail) || raw('&nbsp;')}</p>${steps(j)}<div class="warn">${note('warn', iso ? t('Leave the program open until this is finished.') : t('Do not unplug the disk or switch off the dock or the computer until this is finished.'))}</div>${log}
+  if (j.state === 'running') return html`<section class="card pad job" role="status"><h2>${tb(j.title)}</h2><div class="now"><span>${tb(j.phase)}</span><b>${j.percent >= 0 ? pct(Math.floor(j.percent)) : ''}</b></div>${bar(j.percent)}${figures(j)}<p class="soft num">${tb(j.detail) || raw('&nbsp;')}</p>${steps(j)}<div class="warn">${note('warn', iso ? t('Leave the program open until this is finished.') : t('Do not unplug the disk or switch off the dock or the computer until this is finished.'))}</div>${later()}${log}
     <p style="margin-top:14px">${sure ? html`<button class="btn danger" data-do="cancel" data-id="cancel">${iso ? t('Yes, stop') : t('Yes, stop and leave the disk unfinished')}</button> <button class="btn" data-do="keep" data-id="keep">${t('Continue')}</button>` : html`<button class="btn" data-do="cancel" data-id="cancel">${t('Stop')}</button>`}</p></section>`;
   const ok = j.state === 'done';
-  return html`<section class="card pad job" role="status"><h2>${tb(j.title)}</h2><div class="${ok ? 'good' : 'crit'}" style="margin-top:12px">${note(ok ? 'good' : 'crit', html`<b>${ok ? t('Finished.') : j.state === 'canceled' ? t('Stopped.') : t('Failed.')}</b> ${tb(j.message)}`)}</div>${!ok && log}<p style="margin-top:14px"><button class="btn" data-do="dismiss" data-id="dismiss">${t('OK')}</button></p></section>`;
+  return html`<section class="card pad job" role="status"><h2>${tb(j.title)}</h2><div class="${ok ? 'good' : 'crit'}" style="margin-top:12px">${note(ok ? 'good' : 'crit', html`<b>${ok ? t('Finished.') : j.state === 'canceled' ? t('Stopped.') : t('Failed.')}</b> ${tb(j.message)}`)}</div>${!ok && log}<p style="margin-top:14px">${removable(d) ? html`<button class="btn main" data-do="eject" data-id="eject2">${icon('eject')}${t('Remove safely')}</button> ` : ''}<button class="btn" data-do="dismiss" data-id="dismiss">${t('OK')}</button></p></section>`;
 }
 
 const kv = rows => html`<dl class="kv">${rows.filter(r => r[1] != null && r[1] !== '').map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>`;
@@ -172,6 +175,7 @@ async function click(e) {
   const b = e.target.closest('[data-do]'), a = b?.dataset.do, d = disk(S.sel);
   if (!a || !d) return;
   if (a === 'copy') { if (d.serial) { try { await navigator.clipboard.writeText(d.serial); toast(t('Serial number copied.')); } catch { toast(t('Copying is not possible here.'), true); } } }
+  else if (a === 'eject') eject(d, b);
   else if (a === 'label') openPrint(d.key);
   else if (a === 'hide') openHide(d);
   else if (a === 'unhide') setHidden(d, false);
@@ -179,6 +183,23 @@ async function click(e) {
   else if (a === 'keep') { sure = false; render(); }
   else if (a === 'cancel') { if (sure) await api('/ops/cancel', { key: d.key }).catch(x => toast(x.message, true)); sure = !sure; render(); }
   else openAction(a, b.dataset.off ? +b.dataset.off : 0);
+}
+
+// A dock leaves with all its disks, so the user is asked when there are more.
+async function eject(d, b, all) {
+  const say = (title, text, last) => open(html`<div class="dh"><h2>${title}</h2></div><div class="db">${text}</div><div class="df"><span class="sp"></span>${last}</div>`);
+  b.disabled = true;
+  try {
+    const { others } = await api('/ops/eject', { key: d.key, all });
+    if (others?.length) {
+      const g = say(t('Remove all disks of this device?'), html`<p>${t('These disks are connected through the same device and are removed together:')}</p><ul class="probs">${[d, ...others].map(x => html`<li>${icon('disk')}<bdi>${x.model ? `${name(x)} ${x.serial}` : x}</bdi></li>`)}</ul>`, html`<button class="btn" type="button" data-close>${t('Cancel')}</button><button class="btn main" type="button" id="all">${t('Remove all')}</button>`);
+      $('#all', g).onclick = e => eject(d, e.target, true);
+    } else {
+      say(t('You can take the disk out now'), html`<p>${t('Windows has written everything and released the disk.')}</p><p class="soft">${t('Before you put the next disk into a dock, switch the dock off and on again, or unplug its cable for a moment.')}</p>`, html`<button class="btn main" type="button" data-close>${t('OK')}</button>`);
+      load(true);
+    }
+  } catch (e) { if (all) close(); toast(e.message, true); }
+  b.disabled = false;
 }
 
 async function setHidden(d, hide, text) {

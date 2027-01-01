@@ -14,8 +14,9 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
-	"olfe.tr/disksentinel-pro/internal/osinst"
+	"olfe.tr/demu/internal/osinst"
 )
 
 func table(t *testing.T, name string) map[string]string {
@@ -176,5 +177,41 @@ func TestFilesHaveTypes(t *testing.T) {
 		if w.Code != 200 || w.Header().Get("Content-Type") == "" {
 			t.Errorf("%s: %d %q", f, w.Code, w.Header().Get("Content-Type"))
 		}
+	}
+}
+
+func TestPower(t *testing.T) {
+	now := time.Now()
+	after := func(s int) time.Time { return now.Add(time.Duration(s) * time.Second) }
+	var p power
+	if p.step(now, false, false) {
+		t.Fatal("switches off without being asked")
+	}
+	p.set(true)
+	if p.step(after(1), true, false) || p.step(after(600), true, false) {
+		t.Error("switches off during the work")
+	}
+	if p.step(after(601), false, false) || p.step(after(630), false, false) {
+		t.Error("no last minute")
+	}
+	if p.step(after(640), true, false); p.step(after(662), false, false) {
+		t.Error("new work does not start the minute again")
+	}
+	if p.step(after(721), false, false) || !p.step(after(722), false, false) {
+		t.Error("does not switch off after the last minute")
+	}
+	if p.step(after(900), false, false) {
+		t.Error("switches off twice")
+	}
+	p.set(true)
+	p.step(after(1000), false, false)
+	p.set(false)
+	if p.step(after(1100), false, false) {
+		t.Error("cannot be stopped")
+	}
+	p.set(true)
+	p.step(after(1200), true, true)
+	if on, _ := p.status(); on || p.step(after(1300), false, false) || p.step(after(1400), false, false) {
+		t.Error("switches off although something failed")
 	}
 }

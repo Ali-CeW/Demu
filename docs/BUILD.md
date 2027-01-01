@@ -26,7 +26,7 @@ The script does not need administrator rights and installs nothing. It creates:
 | `cmd/app/assets/qemu.zip` | The needed part of QEMU |
 | `cmd/app/rsrc_windows_amd64.syso` | Icon, version and manifest, made from `res/winres.json` by [go-winres](https://github.com/tc-hib/go-winres) |
 | `cmd/app/web/licences.txt` | Licence texts shown in the program |
-| `dist/DiskSentinel-GUI.exe`, `dist/SHA256SUMS` | The result |
+| `dist/Demu.exe`, `dist/SHA256SUMS` | The result |
 
 None of them belong in the repository.
 
@@ -88,3 +88,26 @@ Then start the image in a virtual machine with BIOS and with UEFI.
 
 The program contains QEMU, so the GPL applies to every release: keep the links to the QEMU source code in
 `THIRD_PARTY_NOTICES.md` correct, and keep the source available as long as you offer the release.
+
+## Publish on GitHub
+
+1. Create an empty repository on GitHub, for example `olfe/demu`.
+2. Write its address into the documents and the website, and commit:
+
+   ```powershell
+   .\scripts\set-repo.ps1 -Repo olfe/demu
+   git commit -am "Set the repository address"
+   git remote add origin https://github.com/olfe/demu.git
+   git push -u origin main
+   ```
+
+3. Website: **Settings**, **Pages**, **Deploy from a branch**, branch `main`, folder `/docs`.
+4. Program: a tag starts the workflow *Release*. It builds the program and creates a draft that you check and publish
+   under **Releases**:
+
+   ```powershell
+   git tag v3.0.0
+   git push origin v3.0.0
+   ```
+
+After the video is online, `.\scripts\set-repo.ps1 -Video https://youtu.be/...` adds it to the README and the website.

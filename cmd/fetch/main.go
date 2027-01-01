@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"olfe.tr/disksentinel-pro/internal/fetch"
+	"olfe.tr/demu/internal/fetch"
 )
 
 func main() {

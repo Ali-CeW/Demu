@@ -5,10 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com), the versions 
 
 ## [3.0.0] - unreleased
 
-First open source release.
+First open source release. The program is now called Demu; before, it was Olfe Disk Sentinel. Settings and label designs
+are kept.
 
 ### Added
 
+- "Remove safely" switches a USB disk off before you unplug it, and the computer can switch itself off when all jobs are
+  finished. It stays on if something failed.
 - Search, categories and the choice Normal or Debloat for all systems, on the page Systems and while installing. ISO files in
   subfolders are found as well.
 - New interface with a light and a dark theme: disks, systems, labels, printer and settings each have their own page.
@@ -27,6 +30,7 @@ First open source release.
 - Every system can be cleaned while it is installed, in four levels: Basic, Standard, Aggressive and Max. Max leaves only
   the operating system. This works for Windows, Windows Server, Debian, Ubuntu and the Red Hat family; Proxmox has two
   levels. A window lists everything that a level removes.
+- All label variables are explained with examples in [docs/labels.md](docs/labels.md), and there is a website in `docs`.
 - "Disk not listed?" shows live which USB storage devices Windows sees and when a missing one was last there.
 - Every page explains itself with the button "?", and there is a [user guide](docs/guide.md) in English and Turkish.
 - "Make a clean ISO" turns a Windows ISO into ready-made, cleaned ISO files that start with BIOS and UEFI.
@@ -45,6 +49,10 @@ First open source release.
 
 ### Fixed
 
+- Windows Setup shows the edition of a clean ISO file. Before, the line was empty and the setup did not go on.
+- What a job leaves behind when the program is ended by force is removed at the next start.
+- Windows no longer restarts in the middle of its first setup when a driver asks for it on a slow computer.
+- Windows apps that Windows itself protects are listed as kept instead of stopping the clean-up.
 - Several disks can be installed with Windows at the same time, also from the same ISO file.
 - Clean Windows ISO files are made on a virtual disk. Mounting the image hung on some computers.
 - Closing the program during an installation gives the disk back to Windows and removes all temporary files.

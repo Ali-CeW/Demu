@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"olfe.tr/disksentinel-pro/internal/printers"
+	"olfe.tr/demu/internal/printers"
 )
 
 const (

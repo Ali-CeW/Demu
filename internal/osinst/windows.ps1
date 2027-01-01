@@ -1,4 +1,4 @@
-# Olfe Disk Sentinel: applies a Windows image to a disk. The parameters come from a JSON file.
+# Demu: applies a Windows image to a disk. The parameters come from a JSON file.
 # Output lines: "A <phase>", "P <percent>", "I <log>", "U <warning>", "J <json>", "E <error>"; exit code 1 on error.
 # windows.go reads these prefixes.
 param([Parameter(Mandatory)][string]$Config)
@@ -46,7 +46,8 @@ function Clear-Apps([string]$root, [int]$level) {
     $fail = 0
     try {
         $apps = @(); $dn = ''
-        foreach ($l in (Dism-Image $root '/Get-ProvisionedAppxPackages')) {
+        $list = try { Dism-Image $root '/Get-ProvisionedAppxPackages' } catch { if ("$($_.Exception.Message)" -notmatch 'option is unknown') { throw } } # Windows Server Core has no apps
+        foreach ($l in $list) {
             if ($l -match '^DisplayName : (.+)$') { $dn = $Matches[1].Trim() }
             elseif ($l -match '^PackageName : (.+)$') { $apps += [pscustomobject]@{ n = $dn; p = $Matches[1].Trim() } }
         }
@@ -54,7 +55,10 @@ function Clear-Apps([string]$root, [int]$level) {
         Info "Built-in apps: $($apps.Count), to remove: $($drop.Count)"
         foreach ($a in $drop) {
             try { $null = Dism-Image $root '/Remove-ProvisionedAppxPackage', "/PackageName:$($a.p)"; Info "Removed: $($a.n)" }
-            catch { $fail++; Info "Could not remove: $($a.n) ($($_.Exception.Message))" }
+            catch {
+                # 15610: a policy of this Windows version protects the app, for example the App Installer of Windows 10.
+                if ("$($_.Exception.Message)" -match 'error 15610') { Info "Kept by Windows: $($a.n)" } else { $fail++; Info "Could not remove: $($a.n) ($($_.Exception.Message))" }
+            }
             $i++; [Console]::Out.WriteLine('P ' + (100 * $i / $drop.Count).ToString('0.0', [Globalization.CultureInfo]::InvariantCulture))
         }
     } catch {
@@ -171,11 +175,34 @@ function Clear-Registry([int]$level) {
     }
     foreach ($x in $svc) { if (Test-Path "HKLM:\$k2\ControlSet001\Services\$x") { Dw "$k2\ControlSet001\Services\$x" 'Start' 4 } }
 }
+# DISM gives a captured image only a name. Without the other texts Windows Setup shows
+# an empty line in its list and does not go on, so they are added to the image file:
+# the new description goes to the end of the file, and the header points to it.
+function Set-ImageText([string]$file, [string]$title, [string]$text, [string]$edition) {
+    $f = [IO.File]::Open($file, 'Open', 'ReadWrite', 'None')
+    try {
+        $h = New-Object byte[] 208
+        if ($f.Read($h, 0, 208) -ne 208 -or [Text.Encoding]::ASCII.GetString($h, 0, 5) -ne 'MSWIM' -or [BitConverter]::ToInt32($h, 44) -ne 1) { throw 'the Windows image was not saved correctly' }
+        $n = [BitConverter]::ToInt64($h, 72) -band 0xFFFFFFFFFFFFFF; $b = New-Object byte[] $n
+        $f.Position = [BitConverter]::ToInt64($h, 80); $at = 0
+        while ($at -lt $n) { $r = $f.Read($b, $at, $n - $at); if ($r -le 0) { throw 'the Windows image was not saved correctly' }; $at += $r }
+        $xml = [Text.Encoding]::Unicode.GetString($b, 2, $n - 2) -replace '<(DESCRIPTION|FLAGS|DISPLAYNAME|DISPLAYDESCRIPTION)>[^<]*</\1>', ''
+        $e = { param($t) [Security.SecurityElement]::Escape($t) }
+        $add = "<DESCRIPTION>$(& $e $title)</DESCRIPTION><FLAGS>$(& $e $edition)</FLAGS><DISPLAYNAME>$(& $e $title)</DISPLAYNAME><DISPLAYDESCRIPTION>$(& $e $text)</DISPLAYDESCRIPTION>"
+        $i = $xml.LastIndexOf('</IMAGE>'); if ($i -lt 0) { throw 'the Windows image was not saved correctly' }
+        $b = [byte[]](0xFF, 0xFE) + [Text.Encoding]::Unicode.GetBytes($xml.Insert($i, $add))
+        $at = $f.Seek(0, 'End'); $f.Write($b, 0, $b.Length); $f.Flush($true)
+        $kind = $h[79]
+        [BitConverter]::GetBytes([long]$b.Length).CopyTo($h, 72); $h[79] = $kind
+        [BitConverter]::GetBytes([long]$at).CopyTo($h, 80); [BitConverter]::GetBytes([long]$b.Length).CopyTo($h, 88)
+        $f.Position = 0; $f.Write($h, 0, 208); $f.Flush($true)
+    } finally { $f.Dispose() }
+}
 # Writes a folder as an ISO file that starts with BIOS and UEFI, using the disc writer built into Windows.
 function New-Iso([string]$dir, [string]$out, [string]$label) {
     Add-Type -TypeDefinition @'
 using System; using System.IO; using System.Runtime.InteropServices; using System.Runtime.InteropServices.ComTypes; using System.Security.Cryptography;
-public static class OlfeIso {
+public static class DemuIso {
   public static string Save(object com, string path) {
     var s = (IStream)com; System.Runtime.InteropServices.ComTypes.STATSTG st; s.Stat(out st, 1);
     var b = new byte[4 << 20]; var p = Marshal.AllocHGlobal(4); long done = 0; int last = -1;
@@ -200,7 +227,7 @@ public static class OlfeIso {
     $fs.BootImageOptionsArray = $list
     $fs.Root.AddTree($dir, $false)
     $res = $fs.CreateResultImage(); $img = $res.ImageStream
-    try { $sum = [OlfeIso]::Save($img, $out) }
+    try { $sum = [DemuIso]::Save($img, $out) }
     finally {
         # The disc writer keeps every file of the folder open until its objects are gone.
         foreach ($x in @($img, $res) + $boot + $streams + @($fs)) { $null = [Runtime.InteropServices.Marshal]::FinalReleaseComObject($x) }
@@ -212,8 +239,8 @@ public static class OlfeIso {
 # The script of the first start and the command that Windows runs at the end of Setup.
 function Write-First([string]$root) {
     $scr = Join-Path $root 'Windows\Setup\Scripts'; $null = New-Item -ItemType Directory -Force $scr
-    [IO.File]::WriteAllText("$scr\olfe-first.ps1", $c.first, (New-Object Text.UTF8Encoding $true))
-    [IO.File]::WriteAllText("$scr\SetupComplete.cmd", "@echo off`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File %WINDIR%\Setup\Scripts\olfe-first.ps1`r`n", [Text.Encoding]::ASCII)
+    [IO.File]::WriteAllText("$scr\demu-first.ps1", $c.first, (New-Object Text.UTF8Encoding $true))
+    [IO.File]::WriteAllText("$scr\SetupComplete.cmd", "@echo off`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File %WINDIR%\Setup\Scripts\demu-first.ps1`r`n", [Text.Encoding]::ASCII)
 }
 # Other installations may use the same ISO, so windows.go closes it; "M" tells that it was opened here.
 function Open-Iso { if (-not (Get-DiskImage -ImagePath $c.iso).Attached) { $null = Mount-DiskImage -ImagePath $c.iso -Access ReadOnly; [Console]::Out.WriteLine('M 1') } }
@@ -275,6 +302,7 @@ try {
             if (Test-Path "$img\install.wim") { Remove-Item "$img\install.wim" -Force -ErrorAction Stop }
             Write-VolumeCache -DriveLetter $m[0]
             Dism-Run "/Capture-Image /ImageFile:`"$img\install.wim`" /CaptureDir:$m /Name:`"$($c.name)`" /Compress:max /EA /ScratchDir:`"$($c.scratch)`""
+            Set-ImageText "$img\install.wim" $x.title $x.text $c.flags
             Phase 'Writing the ISO file'
             $sum = New-Iso $dir $x.out $x.label
             [Console]::Out.WriteLine('J ' + (ConvertTo-Json -Compress -InputObject ([pscustomobject]@{ path = $x.out; sha256 = "$sum" })))

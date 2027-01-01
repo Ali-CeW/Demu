@@ -21,7 +21,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"olfe.tr/disksentinel-pro/internal/osinst/region"
+	"olfe.tr/demu/internal/osinst/region"
 )
 
 //go:embed windows.ps1
@@ -60,7 +60,7 @@ func secret(p, field string) string {
 	return base64.StdEncoding.EncodeToString(b)
 }
 
-const firstLogon = `<FirstLogonCommands><SynchronousCommand wcm:action="add"><Order>1</Order><CommandLine>powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Windows\Setup\Scripts\olfe-first.ps1</CommandLine></SynchronousCommand></FirstLogonCommands>`
+const firstLogon = `<FirstLogonCommands><SynchronousCommand wcm:action="add"><Order>1</Order><CommandLine>powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Windows\Setup\Scripts\demu-first.ps1</CommandLine></SynchronousCommand></FirstLogonCommands>`
 
 func remoteDesktop(comp func(name, body string) string) string {
 	return comp("Microsoft-Windows-TerminalServices-LocalSessionManager", "<fDenyTSConnections>false</fDenyTSConnections>") +
@@ -222,6 +222,15 @@ var dismount = func(image string) {
 func release(pid int, vhd string) {
 	cleanup("'SW','SY','DU' | ForEach-Object { reg.exe unload \"HKLM\\OLFE_${_}_$env:OLFE_PID\" 2>$null }; if (Test-Path $env:OLFE_IMAGE) { Dismount-DiskImage -ImagePath $env:OLFE_IMAGE -ErrorAction SilentlyContinue | Out-Null }",
 		"OLFE_PID="+strconv.Itoa(pid), "OLFE_IMAGE="+vhd)
+}
+
+// Detach lets go of virtual disks in the work folder of a program that was ended by force,
+// so that the folder can be deleted.
+func Detach(workDir string) {
+	l, _ := filepath.Glob(filepath.Join(workDir, "win-*", "work.vhdx"))
+	for _, v := range l {
+		dismount(v)
+	}
 }
 
 func cleanup(script string, env ...string) {

@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"olfe.tr/disksentinel-pro/internal/pve"
+	"olfe.tr/demu/internal/pve"
 )
 
 func must(err error) {

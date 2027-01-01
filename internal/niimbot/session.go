@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"olfe.tr/disksentinel-pro/internal/printers"
+	"olfe.tr/demu/internal/printers"
 )
 
 // timing holds the waits of a session, shortened by the tests.

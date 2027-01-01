@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"olfe.tr/disksentinel-pro/internal/niimbot"
+	"olfe.tr/demu/internal/niimbot"
 )
 
 func main() {
