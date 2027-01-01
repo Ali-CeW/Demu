@@ -82,6 +82,9 @@ func handshake(ctx context.Context, c *conn, id string, t timing) (*session, err
 	s.head, s.sideways, s.minDens, s.maxDens = m.head, m.sideways, m.minDens, m.maxDens
 	s.info = printers.Info{Model: m.name, DPI: m.dpi}
 	s.task = pickTask(s.modelID, s.protocol)
+	if l, ok := c.rw.(interface{ viaUSB() bool }); ok && l.viaUSB() && s.protocol >= 4 {
+		c.gap = min(c.gap, usbGap)
+	}
 
 	if r, err := s.ask(ctx, pkt(cmdPrinterInfo, infoSerial), t.answer); err == nil {
 		s.info.Serial = serialText(r.Data)

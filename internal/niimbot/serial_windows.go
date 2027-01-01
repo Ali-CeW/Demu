@@ -23,6 +23,7 @@ type serialLink struct {
 	busy   sync.WaitGroup
 	mu     sync.Mutex
 	closed bool
+	usb    bool // a cable, not a Bluetooth port
 }
 
 // openSerial opens a port. For a Bluetooth port Windows connects to the printer
@@ -38,6 +39,10 @@ func openSerial(ctx context.Context, port string) (io.ReadWriteCloser, error) {
 	done := make(chan result, 1)
 	go func() {
 		l, err := dialSerial(port)
+		if l != nil {
+			_, bluetooth := bluetoothPorts()[port]
+			l.usb = !bluetooth
+		}
 		done <- result{l, err}
 	}()
 	select {
@@ -55,6 +60,9 @@ func openSerial(ctx context.Context, port string) (io.ReadWriteCloser, error) {
 		return nil, ctx.Err()
 	}
 }
+
+// viaUSB tells whether the printer is connected with a cable.
+func (l *serialLink) viaUSB() bool { return l.usb }
 
 func dialSerial(port string) (*serialLink, error) {
 	h, err := createOverlapped(`\\.\` + port)

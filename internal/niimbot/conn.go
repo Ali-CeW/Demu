@@ -14,6 +14,11 @@ import (
 // printer drops data.
 const packetGap = 10 * time.Millisecond
 
+// usbGap is the same for new printers on a USB cable, where the printer slows
+// the computer down by itself. A B21 Pro answered 400 of 400 packets without
+// any pause.
+const usbGap = time.Millisecond
+
 var trace = os.Getenv("DISKSENTINEL_NIIMBOT_DEBUG") == "1"
 
 // conn exchanges packets over an open link. Only one goroutine may call ask and

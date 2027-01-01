@@ -38,6 +38,7 @@ First open source release.
 - Closing the program during an installation gives the disk back to Windows and removes all temporary files.
 - Windows 11 slowed down the installer in the background, which could stop it at the start.
 - When the Bluetooth adapter receives nothing at all, the program says so instead of blaming the printer.
+- New NIIMBOT printers receive a label over USB about seven times faster.
 - NIIMBOT printers print faster over Bluetooth: the program asks Windows for a fast connection, no longer waits longer
   than necessary between rows, and connects as soon as the print window opens.
 - AlmaLinux and its relatives no longer end up without a language (C.UTF-8) when English (United States) is chosen.
