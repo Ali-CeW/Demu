@@ -39,6 +39,7 @@ p { margin:0; max-width:62ch; text-wrap:pretty; } a { color:var(--act); } code {
 section { padding:84px 0; } section + section { padding-top:0; }
 .two { display:grid; grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr); gap:54px; align-items:start; } .two.r { grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr); } .two.r > div { order:2; }
 .two p, .lead { margin-top:16px; color:var(--soft); } .two img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:10px; }
+.film { width:100%; height:auto; aspect-ratio:16/9; display:block; margin-top:28px; border:1px solid var(--line); border-radius:10px; background:var(--bench); }
 .facts { margin:22px 0 0; padding:0; list-style:none; } .facts li { border-top:1px solid var(--line); padding:11px 0; }
 .facts .g { color:var(--good); } .facts .y { color:var(--warn); } .facts .x { color:var(--crit); }
 .tw { overflow-x:auto; margin-top:28px; } table { border-collapse:collapse; width:100%; min-width:640px; } th, td { text-align:start; vertical-align:top; padding:11px 20px 11px 0; border-bottom:1px solid var(--line); } th { font-weight:600; } td:first-child { font-weight:600; white-space:nowrap; }

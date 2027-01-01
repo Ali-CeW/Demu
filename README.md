@@ -6,7 +6,9 @@ print a label for it.
 
 [Website](https://ali-cew.github.io/Demu/) | [User guide](docs/guide.md) ([Türkçe](docs/guide.tr.md)) | [Label variables](docs/labels.md)
 
-<!-- video -->
+[![Watch the video (Turkish, 2 minutes)](docs/video/poster.jpg)](https://ali-cew.github.io/Demu/index.tr.html#video)
+
+[Watch the video (Turkish, 2 minutes)](https://ali-cew.github.io/Demu/index.tr.html#video)
 
 ![The program in light mode](docs/screenshot-light.png)
 

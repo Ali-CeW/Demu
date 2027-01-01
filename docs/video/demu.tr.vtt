@@ -1,0 +1,221 @@
+WEBVTT
+
+1
+00:00:00.350 --> 00:00:02.079
+Elinizde üç kullanılmış disk var.
+
+2
+00:00:02.079 --> 00:00:03.650
+Hangisi sağlam, hangisi değil?
+
+3
+00:00:04.030 --> 00:00:05.427
+Demu bunu size söyler.
+
+4
+00:00:05.427 --> 00:00:09.110
+Sonra diski siler, üstüne sistem
+kurar ve etiketini basar.
+
+5
+00:00:09.860 --> 00:00:10.566
+Diski takın.
+
+6
+00:00:10.566 --> 00:00:13.863
+Program onu listede gösterir ve
+sağlığına bir not verir.
+
+7
+00:00:13.863 --> 00:00:15.040
+Yeşil, sağlam demek.
+
+8
+00:00:15.420 --> 00:00:16.487
+Sarı disk yıpranmış.
+
+9
+00:00:16.487 --> 00:00:18.300
+Çalışır, ama önemli veri koymayın.
+
+10
+00:00:18.680 --> 00:00:20.211
+Kırmızı diski kullanmayın.
+
+11
+00:00:20.211 --> 00:00:22.920
+Bu diskte bozuk alanlar var
+ve fazla ısınıyor.
+
+12
+00:00:23.670 --> 00:00:25.498
+Taktığınız disk listede yok mu?
+
+13
+00:00:25.498 --> 00:00:27.150
+Alttaki bağlantıya tıklayın.
+
+14
+00:00:27.530 --> 00:00:30.155
+Bu pencere, bağlı cihazları canlı gösterir.
+
+15
+00:00:30.155 --> 00:00:31.376
+Cihazı kapatıp açın.
+
+16
+00:00:31.376 --> 00:00:33.330
+Bağlanırsa, satır hemen değişir.
+
+17
+00:00:34.280 --> 00:00:37.157
+Diski elden çıkaracaksanız,
+önce tamamen sıfırlayın.
+
+18
+00:00:37.157 --> 00:00:39.260
+Program diskin her yerine sıfır yazar.
+
+19
+00:00:39.640 --> 00:00:43.267
+Yanlış diski silmemek için, seri
+numarasının son harflerini sorar.
+
+20
+00:00:43.267 --> 00:00:44.860
+Diskin etiketine bakıp yazın.
+
+21
+00:00:45.610 --> 00:00:47.516
+Şimdi sağlam diske sistem kuralım.
+
+22
+00:00:47.516 --> 00:00:49.030
+Sistem kur düğmesine basın.
+
+23
+00:00:49.410 --> 00:00:51.161
+Proxmox, Linux veya Windows.
+
+24
+00:00:51.161 --> 00:00:52.850
+Hepsi aynı şekilde kurulur.
+
+25
+00:00:53.230 --> 00:00:54.348
+Aradığınızı yazın.
+
+26
+00:00:54.348 --> 00:00:57.330
+Ya da, yalnızca temizlenmiş
+sistemleri gösterin.
+
+27
+00:00:57.710 --> 00:01:00.761
+Bilgisayar adını, kullanıcıyı ve
+parolayı bir kez yazın.
+
+28
+00:01:00.761 --> 00:01:02.450
+Kurulum size başka soru sormaz.
+
+29
+00:01:02.830 --> 00:01:05.170
+Uzaktan erişim, hazır açık gelir.
+
+30
+00:01:05.920 --> 00:01:08.148
+Kurarken, gereksiz her şeyi
+de atabilirsiniz.
+
+31
+00:01:08.148 --> 00:01:08.940
+Dört seviye var.
+
+32
+00:01:09.320 --> 00:01:11.459
+Basit, reklamları ve oyunları kaldırır.
+
+33
+00:01:11.459 --> 00:01:13.652
+Standart, az kullanılan uygulamaları da.
+
+34
+00:01:13.652 --> 00:01:15.900
+Agresif, yalnızca temel araçları bırakır.
+
+35
+00:01:16.280 --> 00:01:18.840
+Max seviyesinde, sadece
+işletim sistemi kalır.
+
+36
+00:01:18.840 --> 00:01:22.180
+Güncelleme, güvenlik ve uzaktan
+erişim çalışmaya devam eder.
+
+37
+00:01:22.930 --> 00:01:25.293
+Son ekranda her şeyi bir
+kez daha görürsünüz.
+
+38
+00:01:25.293 --> 00:01:27.550
+Onaylayınca disk silinir ve kurulum başlar.
+
+39
+00:01:27.930 --> 00:01:31.470
+Hızı, kalan süreyi ve hangi adımda
+olduğunu buradan izlersiniz.
+
+40
+00:01:31.850 --> 00:01:32.829
+Başında beklemeyin.
+
+41
+00:01:32.829 --> 00:01:35.970
+İsterseniz, her şey bitince
+bilgisayar kendiliğinden kapanır.
+
+42
+00:01:36.350 --> 00:01:38.454
+Diski çekmeden önce, güvenle çıkar deyin.
+
+43
+00:01:38.454 --> 00:01:40.250
+Sonra diski bilgisayara takıp açın.
+
+44
+00:01:41.100 --> 00:01:45.420
+Aynı temizlikle, hazır bir Windows ISO
+dosyası da oluşturabilirsiniz.
+
+45
+00:01:46.570 --> 00:01:47.431
+Son iş, etiket.
+
+46
+00:01:47.431 --> 00:01:50.590
+Hazır tasarımlardan birini
+seçin, ya da kendiniz yapın.
+
+47
+00:01:50.970 --> 00:01:55.189
+Diskin adı, seri numarası ve sağlığı,
+etikete kendiliğinden yazılır.
+
+48
+00:01:55.189 --> 00:01:56.430
+Yazdır deyin, bitti.
+
+49
+00:01:58.780 --> 00:02:00.998
+Takıldığınız yerde, soru işaretine basın.
+
+50
+00:02:00.998 --> 00:02:03.000
+Her sayfanın kısa bir açıklaması var.
+
+51
+00:02:03.380 --> 00:02:06.060
+Demu, ücretsiz ve açık kaynak bir program.

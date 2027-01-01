@@ -3,7 +3,7 @@
 The format follows [Keep a Changelog](https://keepachangelog.com), the versions follow
 [Semantic Versioning](https://semver.org).
 
-## [3.0.0] - unreleased
+## [3.0.0] - 2027-01-01
 
 First open source release. The program is now called Demu; before, it was Olfe Disk Sentinel. Settings and label designs
 are kept.
