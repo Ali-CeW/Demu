@@ -740,6 +740,7 @@
  "several disks report the same identity; connect only one of them to avoid a mix-up": "πολλοί δίσκοι αναφέρουν την ίδια ταυτότητα· συνδέστε μόνο έναν από αυτούς για να αποφύγετε μπέρδεμα",
  "the Bluetooth adapter does not support Low Energy": "ο προσαρμογέας Bluetooth δεν υποστηρίζει Low Energy",
  "the DNS address is not valid": "η διεύθυνση DNS δεν είναι έγκυρη",
+ "the drive does not store the data correctly. Connect it directly to another USB port without a hub and try again": "η μονάδα δεν αποθηκεύει σωστά τα δεδομένα. Συνδέστε την απευθείας σε άλλη θύρα USB χωρίς διανομέα και δοκιμάστε ξανά",
  "the ISO already contains {0}; use the original Proxmox ISO": "το ISO περιέχει ήδη {0}· χρησιμοποιήστε το αρχικό ISO του Proxmox",
  "the ISO directory has an unexpected size": "ο κατάλογος του ISO έχει μη αναμενόμενο μέγεθος",
  "the ISO directory is damaged": "ο κατάλογος του ISO είναι κατεστραμμένος",

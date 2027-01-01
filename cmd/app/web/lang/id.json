@@ -740,6 +740,7 @@
  "several disks report the same identity; connect only one of them to avoid a mix-up": "beberapa disk melaporkan identitas yang sama; hubungkan salah satu saja agar tidak tertukar",
  "the Bluetooth adapter does not support Low Energy": "adaptor Bluetooth tidak mendukung Low Energy",
  "the DNS address is not valid": "alamat DNS tidak valid",
+ "the drive does not store the data correctly. Connect it directly to another USB port without a hub and try again": "drive tidak menyimpan data dengan benar. Hubungkan langsung ke port USB lain tanpa hub lalu coba lagi",
  "the ISO already contains {0}; use the original Proxmox ISO": "ISO sudah berisi {0}; gunakan ISO Proxmox asli",
  "the ISO directory has an unexpected size": "direktori ISO berukuran tidak wajar",
  "the ISO directory is damaged": "direktori ISO rusak",

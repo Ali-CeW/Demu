@@ -740,6 +740,7 @@
  "several disks report the same identity; connect only one of them to avoid a mix-up": "कई डिस्क एक जैसी पहचान बता रही हैं; गड़बड़ी से बचने के लिए उनमें से केवल एक लगाएँ",
  "the Bluetooth adapter does not support Low Energy": "Bluetooth अडैप्टर Low Energy सपोर्ट नहीं करता",
  "the DNS address is not valid": "DNS पता अमान्य है",
+ "the drive does not store the data correctly. Connect it directly to another USB port without a hub and try again": "ड्राइव डेटा सही से सहेज नहीं रही है। इसे बिना हब के सीधे किसी दूसरे USB पोर्ट से जोड़ें और फिर कोशिश करें",
  "the ISO already contains {0}; use the original Proxmox ISO": "ISO में पहले से {0} मौजूद है; मूल Proxmox ISO इस्तेमाल करें",
  "the ISO directory has an unexpected size": "ISO डायरेक्टरी का आकार अप्रत्याशित है",
  "the ISO directory is damaged": "ISO डायरेक्टरी खराब है",

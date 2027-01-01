@@ -740,6 +740,7 @@
  "several disks report the same identity; connect only one of them to avoid a mix-up": "кілька дисків повідомляють однакові ідентифікатори; підключіть лише один із них, щоб не переплутати",
  "the Bluetooth adapter does not support Low Energy": "Bluetooth-адаптер не підтримує Low Energy",
  "the DNS address is not valid": "неприпустима адреса DNS",
+ "the drive does not store the data correctly. Connect it directly to another USB port without a hub and try again": "диск неправильно зберігає дані. Під’єднайте його безпосередньо до іншого USB-порту без концентратора та спробуйте ще раз",
  "the ISO already contains {0}; use the original Proxmox ISO": "ISO вже містить {0}; використовуйте оригінальний ISO Proxmox",
  "the ISO directory has an unexpected size": "каталог ISO має неочікуваний розмір",
  "the ISO directory is damaged": "каталог ISO пошкоджено",

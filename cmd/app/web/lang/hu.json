@@ -740,6 +740,7 @@
  "several disks report the same identity; connect only one of them to avoid a mix-up": "több lemez azonos azonosítót jelent; a keveredés elkerülésére csak egyet csatlakoztasson közülük",
  "the Bluetooth adapter does not support Low Energy": "a Bluetooth-adapter nem támogatja a Low Energy módot",
  "the DNS address is not valid": "a DNS-cím érvénytelen",
+ "the drive does not store the data correctly. Connect it directly to another USB port without a hub and try again": "a meghajtó nem tárolja helyesen az adatokat. Csatlakoztassa közvetlenül, elosztó nélkül egy másik USB-porthoz, és próbálja újra",
  "the ISO already contains {0}; use the original Proxmox ISO": "az ISO már tartalmazza ezt: {0}; használja az eredeti Proxmox ISO-t",
  "the ISO directory has an unexpected size": "az ISO könyvtárának mérete váratlan",
  "the ISO directory is damaged": "az ISO könyvtára sérült",

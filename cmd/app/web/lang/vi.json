@@ -740,6 +740,7 @@
  "several disks report the same identity; connect only one of them to avoid a mix-up": "nhiều ổ đĩa báo cùng một thông tin nhận dạng; chỉ kết nối một ổ để tránh nhầm lẫn",
  "the Bluetooth adapter does not support Low Energy": "bộ chuyển đổi Bluetooth không hỗ trợ Low Energy",
  "the DNS address is not valid": "địa chỉ DNS không hợp lệ",
+ "the drive does not store the data correctly. Connect it directly to another USB port without a hub and try again": "ổ đĩa không lưu dữ liệu đúng cách. Hãy cắm trực tiếp vào cổng USB khác, không qua hub, rồi thử lại",
  "the ISO already contains {0}; use the original Proxmox ISO": "ISO đã chứa sẵn {0}; hãy dùng ISO Proxmox gốc",
  "the ISO directory has an unexpected size": "thư mục của ISO có kích thước bất thường",
  "the ISO directory is damaged": "thư mục của ISO bị hỏng",

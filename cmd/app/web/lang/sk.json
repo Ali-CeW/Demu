@@ -740,6 +740,7 @@
  "several disks report the same identity; connect only one of them to avoid a mix-up": "viacero diskov hlási rovnakú identitu; pripojte len jeden z nich, aby nedošlo k zámene",
  "the Bluetooth adapter does not support Low Energy": "adaptér Bluetooth nepodporuje Low Energy",
  "the DNS address is not valid": "adresa DNS nie je platná",
+ "the drive does not store the data correctly. Connect it directly to another USB port without a hub and try again": "disk neukladá údaje správne. Pripojte ho priamo k inému portu USB bez rozbočovača a skúste to znova",
  "the ISO already contains {0}; use the original Proxmox ISO": "ISO už obsahuje {0}; použite pôvodné ISO Proxmox",
  "the ISO directory has an unexpected size": "adresár ISO má neočakávanú veľkosť",
  "the ISO directory is damaged": "adresár ISO je poškodený",

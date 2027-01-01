@@ -740,6 +740,7 @@
  "several disks report the same identity; connect only one of them to avoid a mix-up": "عدة أقراص تعرّف بالهوية نفسها؛ وصّل واحدًا منها فقط لتجنب الخلط",
  "the Bluetooth adapter does not support Low Energy": "محوّل Bluetooth لا يدعم تقنية الطاقة المنخفضة (Low Energy)",
  "the DNS address is not valid": "عنوان DNS غير صالح",
+ "the drive does not store the data correctly. Connect it directly to another USB port without a hub and try again": "لا يخزّن القرص البيانات بشكل صحيح. صِله مباشرةً بمنفذ USB آخر بدون موزّع وحاول مرة أخرى",
  "the ISO already contains {0}; use the original Proxmox ISO": "يحتوي ملف ISO بالفعل على {0}؛ استخدم ملف Proxmox ISO الأصلي",
  "the ISO directory has an unexpected size": "حجم دليل ISO غير متوقع",
  "the ISO directory is damaged": "دليل ISO تالف",

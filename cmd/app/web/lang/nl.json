@@ -740,6 +740,7 @@
  "several disks report the same identity; connect only one of them to avoid a mix-up": "meerdere schijven melden dezelfde identiteit; sluit er slechts één aan om verwisseling te voorkomen",
  "the Bluetooth adapter does not support Low Energy": "de Bluetooth-adapter ondersteunt Low Energy niet",
  "the DNS address is not valid": "het DNS-adres is ongeldig",
+ "the drive does not store the data correctly. Connect it directly to another USB port without a hub and try again": "de schijf slaat de gegevens niet goed op. Sluit deze zonder hub rechtstreeks op een andere USB-poort aan en probeer het opnieuw",
  "the ISO already contains {0}; use the original Proxmox ISO": "de ISO bevat al {0}; gebruik de originele Proxmox-ISO",
  "the ISO directory has an unexpected size": "de ISO-directory heeft een onverwachte grootte",
  "the ISO directory is damaged": "de ISO-directory is beschadigd",

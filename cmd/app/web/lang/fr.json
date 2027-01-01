@@ -740,6 +740,7 @@
  "several disks report the same identity; connect only one of them to avoid a mix-up": "plusieurs disques déclarent la même identité ; n'en connectez qu'un seul pour éviter toute confusion",
  "the Bluetooth adapter does not support Low Energy": "l'adaptateur Bluetooth ne prend pas en charge Low Energy",
  "the DNS address is not valid": "l'adresse DNS n'est pas valide",
+ "the drive does not store the data correctly. Connect it directly to another USB port without a hub and try again": "le lecteur n’enregistre pas correctement les données. Branchez-le directement sur un autre port USB, sans concentrateur, et réessayez",
  "the ISO already contains {0}; use the original Proxmox ISO": "l'ISO contient déjà {0} ; utilisez l'ISO Proxmox d'origine",
  "the ISO directory has an unexpected size": "le répertoire de l'ISO a une taille inattendue",
  "the ISO directory is damaged": "le répertoire de l'ISO est endommagé",

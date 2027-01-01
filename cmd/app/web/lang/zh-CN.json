@@ -740,6 +740,7 @@
  "several disks report the same identity; connect only one of them to avoid a mix-up": "多个磁盘报告了相同的标识；为避免混淆，请只连接其中一个",
  "the Bluetooth adapter does not support Low Energy": "Bluetooth 适配器不支持低功耗 (Low Energy)",
  "the DNS address is not valid": "DNS 地址无效",
+ "the drive does not store the data correctly. Connect it directly to another USB port without a hub and try again": "驱动器未能正确保存数据。请不使用集线器，直接连接到其他 USB 端口后重试",
  "the ISO already contains {0}; use the original Proxmox ISO": "该 ISO 已包含 {0}；请使用原版 Proxmox ISO",
  "the ISO directory has an unexpected size": "ISO 目录的大小异常",
  "the ISO directory is damaged": "ISO 目录已损坏",

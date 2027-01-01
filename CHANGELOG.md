@@ -41,6 +41,8 @@ First open source release.
 - Windows 11 slowed down the installer in the background, which could stop it at the start.
 - When the Bluetooth adapter receives nothing at all, the program says so instead of blaming the printer.
 - New NIIMBOT printers receive a label over USB about seven times faster.
+- Downloads are read back from the drive. A part that a bad cable or USB hub lost is fetched again, and if that does not
+  help, the program says that the connection of the drive is the cause.
 - Downloads are checked while they arrive, run one after the other and show how far the check is. Seven files at once on a
   slow disk looked as if the program had stopped.
 - NIIMBOT printers print faster over Bluetooth: the program asks Windows for a fast connection, no longer waits longer

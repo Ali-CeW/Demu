@@ -740,6 +740,7 @@
  "several disks report the same identity; connect only one of them to avoid a mix-up": "여러 디스크가 같은 식별 정보를 보고합니다. 혼동을 피하려면 하나만 연결하세요",
  "the Bluetooth adapter does not support Low Energy": "Bluetooth 어댑터가 Low Energy를 지원하지 않습니다",
  "the DNS address is not valid": "DNS 주소가 올바르지 않습니다",
+ "the drive does not store the data correctly. Connect it directly to another USB port without a hub and try again": "드라이브가 데이터를 올바르게 저장하지 않습니다. 허브 없이 다른 USB 포트에 직접 연결한 후 다시 시도하세요",
  "the ISO already contains {0}; use the original Proxmox ISO": "ISO에 이미 {0}이(가) 있습니다. 원본 Proxmox ISO를 사용하세요",
  "the ISO directory has an unexpected size": "ISO 디렉터리의 크기가 예상과 다릅니다",
  "the ISO directory is damaged": "ISO 디렉터리가 손상되었습니다",

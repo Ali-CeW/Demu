@@ -740,6 +740,7 @@
  "several disks report the same identity; connect only one of them to avoid a mix-up": "useat levyt ilmoittavat saman tunnisteen; kytke sekaannuksen välttämiseksi vain yksi niistä",
  "the Bluetooth adapter does not support Low Energy": "Bluetooth-sovitin ei tue Low Energy -tekniikkaa",
  "the DNS address is not valid": "DNS-osoite ei kelpaa",
+ "the drive does not store the data correctly. Connect it directly to another USB port without a hub and try again": "asema ei tallenna tietoja oikein. Liitä se suoraan toiseen USB-porttiin ilman keskitintä ja yritä uudelleen",
  "the ISO already contains {0}; use the original Proxmox ISO": "ISO sisältää jo kohteen {0}; käytä alkuperäistä Proxmox-ISOa",
  "the ISO directory has an unexpected size": "ISOn hakemiston koko on odottamaton",
  "the ISO directory is damaged": "ISOn hakemisto on vioittunut",
