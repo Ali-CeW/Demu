@@ -3,7 +3,7 @@ module olfe.tr/demu
 go 1.26.0
 
 require (
-	github.com/go-ole/go-ole v1.2.6
+	github.com/go-ole/go-ole v1.3.0
 	github.com/jchv/go-webview2 v0.0.0-20260205173254-56598839c808
 	github.com/saltosystems/winrt-go v0.0.0-20261015065339-8ef619c103a3
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
